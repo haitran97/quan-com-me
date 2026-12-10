@@ -523,6 +523,24 @@ img.mini{width:28px;height:23px}
 .qrow .cust.pickable .tag::after{content:" · chọn";font-weight:800}
 .qrow .cust.pickable.low{animation:bdp 1s ease-in-out infinite}
 .ktray .res.miss{color:var(--bad);background:var(--bad-soft)}
+
+/* tủ nước ngọt */
+svg.can{width:40px;height:64px;display:block;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+svg.can.mini{width:14px;height:22px;display:inline-block;vertical-align:middle;filter:none}
+.btn.fridgeb{background:linear-gradient(#eaf6ff,#c7e4f7);box-shadow:0 4px 0 #86b6d6;color:#1d4f86;padding:10px 12px}
+.btn.fridgeb.call{animation:breathe 1.1s ease-in-out infinite;outline:3px solid #5dade2;outline-offset:2px}
+.drinkchip{background:#eaf6ff;border-color:#a9d3ef}
+.fridge-ov{position:absolute;inset:0;z-index:20;background:rgba(20,30,40,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;animation:pop .2s ease-out}
+.fridge{position:relative;width:min(340px,100%);border-radius:18px;background:linear-gradient(#f4f8fb,#dbe6ee);border:4px solid #3d2b26;box-shadow:0 14px 30px rgba(0,0,0,.35);overflow:hidden;perspective:900px}
+.fhead{background:#c0392b;color:#fff;font-weight:800;text-align:center;padding:6px;font-family:var(--f-display)}
+.fbody{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 12px 16px;background:repeating-linear-gradient(180deg,transparent 0 96px,#b7c7d3 96px 100px),linear-gradient(#eef6fb,#d5e6f1)}
+.fcan{border:0;background:rgba(255,255,255,.55);border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:transform .1s}
+.fcan:active{transform:scale(.93)}
+.fcan.on{box-shadow:0 0 0 3px var(--good)}
+.fcan small{font-size:11.5px;font-weight:800;line-height:1.2;text-align:center}
+.fdoor{position:absolute;inset:34px 0 0 0;background:linear-gradient(115deg,rgba(255,255,255,.75),rgba(200,225,240,.35) 40%,rgba(255,255,255,.55));border-left:6px solid #9fb3c2;transform-origin:left center;animation:fdoor .45s ease-out forwards;pointer-events:none}
+@keyframes fdoor{to{transform:rotateY(-105deg);opacity:.15}}
+@media (prefers-reduced-motion:reduce){.fdoor{animation:none;display:none}.btn.fridgeb.call{animation:none}}
 </style>
 
 </head>
@@ -660,6 +678,7 @@ const SND=(()=>{
     angry(t){tone(160,t,.25,{type:'sawtooth',vol:.07,to:110});tone(130,t+.18,.3,{type:'sawtooth',vol:.06,to:90})},
     wrong(t){tone(220,t,.12,{type:'square',vol:.05});tone(185,t+.1,.18,{type:'square',vol:.05})},
     click(t){tone(1500,t,.04,{vol:.06})},
+    fridge(t){noise(t,.25,{freq:300,to:120,q:.7,vol:.12});tone(90,t,.2,{type:'sine',vol:.1})},
     swish(t){noise(t,.22,{freq:500,to:2600,q:.9,vol:.09})},
     open(t){[60,64,67,72,76,79].forEach((n,i)=>tone(N(n),t+i*.08,.4,{type:'triangle',vol:.13}))},
     close(t){[79,76,72,67,64,60].forEach((n,i)=>tone(N(n),t+i*.1,.45,{type:'triangle',vol:.12}))},
@@ -779,7 +798,7 @@ const DECOR=[
   {id:'tranh',n:'Tranh phong cảnh',e:'🖼️',c:70,rep:.06,pat:0,d:'Tăng uy tín quán'},
   {id:'quat',n:'Quạt trần',e:'🌀',c:80,rep:.05,pat:4,d:'Khách đỡ nóng, chịu chờ lâu hơn'},
   {id:'meo',n:'Mèo thần tài',e:'🐱',c:90,rep:.1,pat:0,d:'Vẫy tay đón khách'},
-  {id:'tuda',n:'Tủ nước ngọt',e:'🧊',c:120,rep:.05,pat:3,d:'Khách vừa chờ vừa uống'},
+  {id:'tuda',n:'Tủ nước ngọt',e:'🧊',c:150,rep:.05,pat:3,d:'Bán thêm nước: khách sẽ gọi nước kèm cơm'},
   {id:'tivi',n:'Tivi',e:'📺',c:160,rep:.08,pat:8,d:'Khách xem tivi, chờ lâu hơn hẳn'},
 ];
 const LV=['it','vua','nhieu'];
@@ -790,6 +809,11 @@ const SPEED=()=>Math.min(118,85+S.day*3);   // % mỗi giây khi giữ muôi (nh
 const ZOFF=()=>Math.min(8,2+S.day);            // độ lệch ngẫu nhiên của vùng mục tiêu
 const Z=(l,o=0)=>[ZONES[l][0]+o,ZONES[l][1]+o];
 const SHIFT_LEN=140;       // giây thật cho 1 ca (3 tiếng trong game)
+const WAGES={cleaner:90,cashier:110};   // lương nhân viên (nghìn đồng/ngày)
+const RENT=150;                          // mặt bằng + điện nước (nghìn đồng/ngày)
+const DRINKS={cola:{n:'Cô-la',c:'#c0392b',p:12},cam:{n:'Nước cam',c:'#f08a0c',p:12},traxanh:{n:'Trà xanh',c:'#27ae60',p:10},tanglu:{n:'Tăng lực',c:'#7d3c98',p:12},chanh:{n:'Trà chanh',c:'#e8c10f',p:10},suoi:{n:'Nước suối',c:'#5dade2',p:8}};
+function canSVG(k,cls=''){const d=DRINKS[k];if(!d)return '';
+  return `<svg class="can ${cls}" viewBox="0 0 40 64" aria-hidden="true"><rect x="5" y="7" width="30" height="52" rx="6" fill="${d.c}" stroke="#3d2b26" stroke-width="2.5"/><ellipse cx="20" cy="8" rx="15" ry="4" fill="#d6dde2" stroke="#3d2b26" stroke-width="2"/><rect x="5" y="24" width="30" height="16" fill="#fff" opacity=".9"/><text x="20" y="35.5" text-anchor="middle" font-size="9" font-weight="800" font-family="system-ui,sans-serif" fill="${d.c}">${d.n.split(' ').pop().slice(0,5).toUpperCase()}</text><rect x="9" y="12" width="4" height="40" rx="2" fill="#fff" opacity=".35"/></svg>`}
 const SHIFTS={sang:{n:'Ca sáng',h:10,ic:'☀️'},chieu:{n:'Ca chiều',h:17,ic:'🌇'}};
 const AUNT_GOAL={served:35,rep:3.8};
 const RV={
@@ -801,7 +825,7 @@ const RV={
   missing:'Gọi món mà không thấy trong suất!',extra:'Múc cả món mình không gọi.',
   container:'Nhầm đĩa với hộp.',pack:'Về tới nơi mới thấy thiếu đồ!',wait:'Chờ lâu quá.',
   change:'Thối tiền nhầm!',seat:'Hết chỗ, đứng chờ mãi mới có bàn.',
-  angry:'Chờ lâu quá, sang quán khác.',nopay:'Chờ trả tiền lâu quá nên đi luôn.',out:'Quán hết đĩa/hộp.'
+  angry:'Chờ lâu quá, sang quán khác.',nopay:'Chờ trả tiền lâu quá nên đi luôn.',out:'Quán hết đĩa/hộp.',nodrink:'Gọi nước mà không thấy đâu!',wrongdrink:'Đưa nhầm nước rồi.'
 };
 
 /* ================== TIỆN ÍCH ================== */
@@ -888,7 +912,8 @@ function makeCustomer(){
   }
   const maxPat=Math.max(34,62-(S.day-1)*3)+decorPat();
   const c={id:++uid,ty,mode,rice,items,pat:maxPat,maxPat,phase:'queue',score:0,issues:[],born:D.t};D.reactEnd=Math.max(D.reactEnd||0,D.t+2.6);
-  c.total=10+(rice==='nhieu'?2:0)+items.reduce((t,i)=>t+Math.round(DISHES[i.d].p*MULT[i.a]),0)+(mode==='take'?2:0);
+  if(S.decor.includes('tuda')&&Math.random()<.45)c.drink=pick(Object.keys(DRINKS));
+  c.total=10+(rice==='nhieu'?2:0)+items.reduce((t,i)=>t+Math.round(DISHES[i.d].p*MULT[i.a]),0)+(mode==='take'?2:0)+(c.drink?DRINKS[c.drink].p:0);
   c.speech=makeSpeech(c);
   return c;
 }
@@ -896,7 +921,7 @@ function makeSpeech(c){
   const s=c.ty.say,rw={it:'ít cơm thôi',vua:'cơm vừa',nhieu:'nhiều cơm vào'}[c.rice];
   const it=c.items.map(i=>{const nm=DISHES[i.d].n.toLowerCase();return i.a==='vua'?nm:nm+' '+LVN[i.a]}).join(', ');
   const g=pick(['Cho '+s+' một suất','Lấy '+s+' suất cơm','Bán '+s+' một suất']);
-  return `${g}, ${rw}, ${it}. ${c.mode==='dine'?'Ăn ở đây nhé!':'Gói mang về nha!'}`;
+  return `${g}, ${rw}, ${it}.${c.drink?' Thêm một chai '+DRINKS[c.drink].n.toLowerCase()+' nữa.':''} ${c.mode==='dine'?'Ăn ở đây nhé!':'Gói mang về nha!'}`;
 }
 function spawn(){
   if(D.queue.length>=7) return;
@@ -927,7 +952,7 @@ function sendAway(){
   D.queue=D.queue.filter(x=>x!==c);finalLeave(c,2,'out');beginServe();renderPanel();
 }
 function finishBuild(){
-  const s=D.serving;
+  const s=D.serving;s.fridge=false;
   if(s.sc.rice==null){toast('Chưa xới cơm cho khách!');return}
   if(s.c.mode==='take'){ if(S.aunt){s.pack={dua:true,thia:true,canh:true};finalize()} else {s.step='pack';renderPanel()} }
   else finalize();
@@ -947,6 +972,8 @@ function finalize(){
   const extra=Object.keys(s.sc).filter(k=>k!=='rice'&&s.sc[k]!=null&&!c.items.find(i=>i.d===k)).length;
   if(extra){pen+=extra*10;iss.push({k:'extra',w:extra*30})}
   if(s.mistakes){pen+=s.mistakes*10;iss.push({k:'container',w:s.mistakes*30})}
+  if(c.drink){if(!s.drink){pen+=12;iss.push({k:'nodrink',w:60})}else if(s.drink!==c.drink){pen+=10;iss.push({k:'wrongdrink',w:50})}}
+  else if(s.drink){pen+=4;iss.push({k:'extra',w:15})}
   if(c.mode==='take'){const miss=['dua','thia','canh'].filter(k=>!s.pack[k]).length;if(miss){pen+=miss*10;iss.push({k:'pack',w:miss*35})}}
   // 3 tiêu chí hài lòng: chính xác khi múc, tốc độ múc, thời gian chờ phục vụ
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -982,7 +1009,7 @@ function payCustomer(c,given,auto){
     if(given<change){c.score-=35;c.issues.push({k:'change',w:80});react(c,'😠','Thối thiếu!');toast('Thối thiếu '+fmt(change-given)+', khách đòi lại rồi.');given=change}
     else{D.over+=given-change;react(c,'😏','Thừa rồi');toast('Thối thừa '+fmt(given-change)+'!')}
   }
-  S.money+=c.note-given;D.sales+=c.total;SND.play('cash');
+  S.money+=c.note-given;D.sales+=c.total;if(c.drink)D.drinkSales=(D.drinkSales||0)+DRINKS[c.drink].p;SND.play('cash');
   if(c.payPat/c.payMax<.3){c.score-=10;c.issues.push({k:'wait',w:25})}
   D.payQ=D.payQ.filter(x=>x!==c);
   const wasPaying=D.paying===c;if(wasPaying){D.paying=null;D.given=[]}
@@ -1143,7 +1170,7 @@ function ticketHTML(c){
   const s=D.serving&&D.serving.c===c?D.serving:null;
   const chip=(k,e,n,l)=>`<span class="ochip ${s&&s.sc[k]!=null?'done':''}">${e} ${n} · <em>${LVN[l]}</em></span>`;
   return `<div class="ticket"><div class="tk-h"><b>${esc(c.ty.n)}</b><span class="tag ${c.mode}">${c.mode==='dine'?'Ăn tại quán · đĩa':'Mang về · hộp'}</span></div>
-    <div class="chips">${chip('rice',RICE_IMG,'Cơm',c.rice)}${c.items.map(i=>chip(i.d,timg(i.d,'mini'),DISHES[i.d].n,i.a)).join('')}</div></div>`;
+    <div class="chips">${chip('rice',RICE_IMG,'Cơm',c.rice)}${c.items.map(i=>chip(i.d,timg(i.d,'mini'),DISHES[i.d].n,i.a)).join('')}${c.drink?`<span class="ochip drinkchip ${s&&s.drink===c.drink?'done':''}">${canSVG(c.drink,'mini')} ${DRINKS[c.drink].n}</span>`:''}</div></div>`;
 }
 function vesselHTML(s){
   const slots=[[26,26],[74,26],[26,74],[74,74],[50,16]];
@@ -1171,7 +1198,7 @@ function kitchenAct(){
     const b=(k,e,n)=>`<button class="btn ${s.pack[k]?'on':''}" data-a="pk" data-k="${k}">${e}<small>${s.pack[k]?'✓ ':''}${n}</small></button>`;
     return `<div class="khead">${cook}${ticketHTML(c)}</div><div class="kfill"></div>
     <div class="kbuild">${tut('Suất mang về cần đủ đũa, thìa và túi canh.')}<div class="packrow">${vesselHTML(s)}<div class="pack">${b('dua','🥢','Đũa')}${b('thia','🥄','Thìa')}${b('canh','🍲','Canh')}</div></div>
-    <div class="actions"><span class="grow"></span><button class="btn primary" data-a="packdone">Đóng hộp ➜ ${S.staff.cashier?'giao khách':'thu tiền'}</button></div></div>`;
+    <div class="actions">${S.decor.includes('tuda')?`<button class="btn fridgeb ${c.drink&&!s.drink?'call':''}" data-a="fridge">🧊 ${s.drink?canSVG(s.drink,'mini')+' '+DRINKS[s.drink].n:'Mở tủ nước'}</button>`:''}<span class="grow"></span><button class="btn primary" data-a="packdone">Đóng hộp ➜ ${S.staff.cashier?'giao khách':'thu tiền'}</button></div></div>`;
   }
   const act=s.active,isRice=act==='rice',ord=isRice?{a:c.rice}:c.items.find(i=>i.d===act);
   const name=isRice?'Cơm':DISHES[act].n;
@@ -1189,7 +1216,7 @@ function kitchenAct(){
     <div class="holdhint">${auntRice?'🧑‍🍳 Dì đã xới cơm cho khách':cur!=null?'🔒 Đã múc món này, không múc lại được':'👆 Giữ ngón tay lên khay <b>'+esc(name)+'</b> để xúc'}</div>
     <div class="fb ${fb?fb.cls:''}" id="fb">${fb?fb.txt:''}</div>
   </div></div>
-  <div class="actions"><span class="grow"></span><button class="btn primary" data-a="done">${c.mode==='take'&&!S.aunt?'Đóng gói ➜':S.staff.cashier?'Xong, giao khách ➜':'Xong, thu tiền ➜'}</button></div></div>`;
+  <div class="actions">${S.decor.includes('tuda')?`<button class="btn fridgeb ${c.drink&&!s.drink?'call':''}" data-a="fridge">🧊 ${s.drink?canSVG(s.drink,'mini')+' '+DRINKS[s.drink].n:'Mở tủ nước'}</button>`:''}<span class="grow"></span><button class="btn primary" data-a="done">${c.mode==='take'&&!S.aunt?'Đóng gói ➜':S.staff.cashier?'Xong, giao khách ➜':'Xong, thu tiền ➜'}</button></div></div>`;
 }
 function cashAct(){
   if(S.staff.cashier) return `<div class="idle"><b>Thu ngân đang lo phần này</b>Mẹ cứ tập trung tiếp khách và múc cơm.</div>`;
@@ -1199,6 +1226,7 @@ function cashAct(){
   const g=D.given.reduce((a,b)=>a+b,0);
   const lines=[[`Cơm (${LVN[c.rice]})`,10+(c.rice==='nhieu'?2:0)],...c.items.map(i=>[`${DISHES[i.d].n} (${LVN[i.a]})`,Math.round(DISHES[i.d].p*MULT[i.a])])];
   if(c.mode==='take') lines.push(['Hộp mang về',2]);
+  if(c.drink) lines.push([DRINKS[c.drink].n,DRINKS[c.drink].p]);
   const bill=`<div class="bill">${lines.map(([n,p])=>`<div><span>${esc(n)}</span><span>${fmt(p)}</span></div>`).join('')}<div class="tot"><span>Tổng</span><span>${fmt(c.total)}</span></div><div class="paid"><span>Khách đưa</span><span>${fmt(c.note)}</span></div></div>`;
   if(c.note===c.total) return bill+`<div class="actions"><span class="grow sub">Khách đưa vừa đủ tiền.</span><button class="btn primary" data-a="paydone">Nhận tiền</button></div>`;
   const cols={200:'#e9b8a6',100:'#b9d7a4',50:'#e7b9d2',20:'#9cc5e0',10:'#d9c28a',5:'#c9b6e4',2:'#c7c2b3',1:'#d8d2c2'};
@@ -1217,9 +1245,15 @@ function cashAct(){
 function renderPanel(){
   if(!D) return;
   $('#counterAct').innerHTML=counterAct();
-  $('#kitchenAct').innerHTML=kitchenAct();fitTrays();
+  $('#kitchenAct').innerHTML=kitchenAct()+fridgeHTML();fitTrays();
   $('#cashAct').innerHTML=cashAct();
   sceneDirty=true;
+}
+function fridgeHTML(){
+  const s=D.serving;if(!s||!s.fridge)return '';
+  const cans=Object.keys(DRINKS).map(k=>`<button class="fcan ${s.drink===k?'on':''}" data-a="drink" data-k="${k}">${canSVG(k)}<small>${DRINKS[k].n}<br>${DRINKS[k].p}k</small></button>`).join('');
+  return `<div class="fridge-ov" role="dialog" aria-label="Tủ nước ngọt"><div class="fridge"><div class="fhead">🧊 Tủ nước ngọt</div><div class="fbody">${cans}</div><div class="fdoor"></div></div>
+    <button class="btn" data-a="fridgeclose">Đóng tủ</button></div>`;
 }
 function fitTrays(){
   const el=document.querySelector('.s-kitchen .ktrays');if(!el)return;
@@ -1251,7 +1285,10 @@ $('#stage').addEventListener('click',e=>{
   else if(a==='away') sendAway();
   else if(a==='done'&&s) finishBuild();
   else if(a==='pk'&&s){s.pack[b.dataset.k]=!s.pack[b.dataset.k];SND.play('click');renderPanel()}
-  else if(a==='packdone'&&s) finalize();
+  else if(a==='packdone'&&s){s.fridge=false;finalize()}
+  else if(a==='fridge'&&s){s.fridge=true;SND.play('fridge');renderPanel()}
+  else if(a==='fridgeclose'&&s){s.fridge=false;SND.play('fridge');renderPanel()}
+  else if(a==='drink'&&s){s.drink=b.dataset.k;s.fridge=false;SND.play('plate');toast('Lấy '+DRINKS[s.drink].n+' cho khách');renderPanel()}
   else if(a==='note'){SND.play('note');D.given.push(+b.dataset.v);renderPanel()}
   else if(a==='payreset'){D.given=[];renderPanel()}
   else if(a==='paydone'&&D.paying){payCustomer(D.paying,D.given.reduce((x,y)=>x+y,0),false)}
@@ -1343,6 +1380,7 @@ const OV={
   guest(){guestMode=true;title()},
   logout(){CLOUD.logout();try{localStorage.removeItem(KEY)}catch(e){}S=fresh();guestMode=false;title()},
   top(){showTop()},
+  fire(b){const id=b.dataset.id;if(S.staff[id]){S.staff[id]=false;save();SND.play('click');shop()}},
 };
 function title(){
   SND.musicStop();
@@ -1407,26 +1445,32 @@ function showHelp(){
   <li><b>Xới cơm, xúc món.</b> Giữ ngón tay lên khay món khách gọi, thả khi vạch nằm trong vùng xanh khách muốn (ít / vừa / nhiều). <b>Mỗi món chỉ múc 1 lần</b>, trượt là không sửa được.</li>
   <li><b>Mang về</b> thì đóng gói đủ đũa, thìa, canh.</li>
   <li><b>Thu tiền:</b> tự tính và đưa đúng tiền thối.</li>
+  <li><b>Nước ngọt:</b> mua Tủ nước ngọt thì khách sẽ gọi thêm nước. Ở bếp bấm <b>Mở tủ nước</b> và chọn đúng chai khách gọi.</li>
+  <li><b>Chi phí mỗi ngày:</b> tiền chợ (45% tiền cơm), nhập nước (50% tiền nước), mặt bằng & điện nước 150k, lương nhân viên (dọn dẹp 90k, thu ngân 110k). Lỗ thì có thể cho nhân viên nghỉ.</li>
   <li><b>Ăn tại quán:</b> khách ngồi ăn xong để lại bát bẩn, bấm vào bàn để dọn.</li>
   <li>Khách chấm sao theo 3 điều: <b>múc chính xác</b>, <b>múc nhanh</b> và <b>không để chờ lâu</b>. sao cao thì uy tín tăng và ngày sau đông khách hơn. Cuối ngày mua đồ, thuê người, trang trí quán.</li></ol>
   <div class="actions"><span class="grow"></span><button class="btn primary" data-o="resume">Hiểu rồi</button></div></div>`);
 }
 function endDay(){
   D.ended=true;hold=null;SND.scoopStop();SND.musicStop();SND.play('close');
-  const cost=Math.round(D.sales*.4),wage=(S.staff.cleaner?30:0)+(S.staff.cashier?35:0);
-  S.money-=cost+wage;S.earned=(S.earned||0)+D.sales;
+  const ds=D.drinkSales||0,cost=Math.round((D.sales-ds)*.45),dcost=Math.round(ds*.5),rent=RENT;
+  const wage=(S.staff.cleaner?WAGES.cleaner:0)+(S.staff.cashier?WAGES.cashier:0);
+  S.money-=cost+dcost+rent+wage;S.earned=(S.earned||0)+D.sales;
   const avgSt=D.stars.length?avg(D.stars):S.rep,old=S.rep;
   S.rep=Math.max(1,Math.min(5,S.rep*.55+avgSt*.45+decorRep()-D.lost*.04));
   const unlockAunt=!S.aunt&&S.served>=AUNT_GOAL.served&&S.rep>=AUNT_GOAL.rep;
   if(unlockAunt)S.aunt=true;
   save();
-  const profit=D.sales-D.over-cost-wage;
+  const profit=D.sales-D.over-cost-dcost-rent-wage;
   const revs=D.reviews.slice(0,8).map(r=>`<div><span class="st">${stars(r.st)}</span> ${r.e} ${esc(r.who)}: “${esc(r.txt)}”</div>`).join('');
   const d=`<div class="card"><h2>Đóng cửa · Ngày ${S.day}</h2><p class="sub">${D.stars.length-D.lost} khách ăn xong${D.lost?`, ${D.lost} khách bỏ về`:''}.</p>
   <div class="stat"><span>Doanh thu</span><b>${fmt(D.sales)}</b></div>
   ${D.over?`<div class="stat"><span>Thối thừa</span><b class="neg">−${fmt(D.over)}</b></div>`:''}
-  <div class="stat"><span>Tiền đi chợ (40%)</span><b class="neg">−${fmt(cost)}</b></div>
-  ${wage?`<div class="stat"><span>Lương nhân viên</span><b class="neg">−${fmt(wage)}</b></div>`:''}
+  ${ds?`<div class="stat"><span>· trong đó bán nước</span><b>${fmt(ds)}</b></div>`:''}
+  <div class="stat"><span>Tiền đi chợ (45% tiền cơm)</span><b class="neg">−${fmt(cost)}</b></div>
+  ${dcost?`<div class="stat"><span>Nhập nước ngọt (50% tiền nước)</span><b class="neg">−${fmt(dcost)}</b></div>`:''}
+  <div class="stat"><span>Mặt bằng, điện nước</span><b class="neg">−${fmt(rent)}</b></div>
+  ${wage?`<div class="stat"><span>Lương nhân viên (${[S.staff.cleaner?'dọn dẹp '+WAGES.cleaner+'k':'',S.staff.cashier?'thu ngân '+WAGES.cashier+'k':''].filter(Boolean).join(', ')})</span><b class="neg">−${fmt(wage)}</b></div>`:''}
   <div class="stat"><span>Lãi hôm nay</span><b class="${profit>=0?'pos':'neg'}">${fmt(profit)}</b></div>
   <div class="stat"><span>Sao trung bình</span><b>${D.stars.length?avgSt.toFixed(1):'–'} ★</b></div>
   ${D.rates&&D.rates.length?`<div class="stat"><span>Chính xác · Tốc độ · Chờ (TB)</span><b>${Math.round(avg(D.rates.map(r=>r.acc)))}% · ${Math.round(avg(D.rates.map(r=>r.speed)))}% · ${Math.round(avg(D.rates.map(r=>r.wait)))}%</b></div>`:''}
@@ -1444,22 +1488,25 @@ function shopItems(){
     {id:'plates',n:'Mua thêm 2 bộ bát đĩa',e:'🍽️',c:40,d:`Đang có ${S.plates} bộ`,ok:()=>S.plates<20,buy(){S.plates+=2}},
     {id:'boxes',n:'Nhập 10 hộp mang về',e:'🥡',c:20,d:`Còn ${S.boxes} hộp`,ok:()=>true,buy(){S.boxes+=10}},
     {id:'table',n:'Kê thêm bàn ghế',e:'🪑',c:120,d:`Đang có ${S.tables}/9 bàn`,ok:()=>S.tables<9,buy(){S.tables++}},
-    {id:'cleaner',n:'Thuê nhân viên dọn dẹp',e:CI('don'),c:120,d:'Tự dọn bàn, rửa bát · lương 30k/ngày',lock:S.day<2?'Mở sau ngày 2':null,ok:()=>!S.staff.cleaner&&S.day>=2,buy(){S.staff.cleaner=true},done:S.staff.cleaner},
-    {id:'cashier',n:'Thuê thu ngân',e:CI('thungan'),c:150,d:'Tự thu tiền, thối tiền · lương 35k/ngày',lock:S.day<4?'Mở sau ngày 4':null,ok:()=>!S.staff.cashier&&S.day>=4,buy(){S.staff.cashier=true},done:S.staff.cashier},
+    {id:'cleaner',staff:true,n:'Nhân viên dọn dẹp',e:CI('don'),c:0,d:`Tự dọn bàn, rửa bát · trả lương ${WAGES.cleaner}k mỗi ngày`,lock:S.day<2?'Mở sau ngày 2':null,ok:()=>!S.staff.cleaner&&S.day>=2,buy(){S.staff.cleaner=true},done:S.staff.cleaner},
+    {id:'cashier',staff:true,n:'Thu ngân',e:CI('thungan'),c:0,d:`Tự thu tiền, thối tiền · trả lương ${WAGES.cashier}k mỗi ngày`,lock:S.day<4?'Mở sau ngày 4':null,ok:()=>!S.staff.cashier&&S.day>=4,buy(){S.staff.cashier=true},done:S.staff.cashier},
     ...DECOR.map(x=>({id:'d_'+x.id,n:x.n,e:x.e,c:x.c,d:x.d,deco:true,ok:()=>!S.decor.includes(x.id),buy(){S.decor.push(x.id)},done:S.decor.includes(x.id)})),
   ];
 }
 function shop(){
   const row=it=>{
     let btn;
-    if(it.done) btn=`<button class="btn" disabled>${it.deco?'Đã có':'Đã thuê'}</button>`;
+    if(it.staff&&it.done) btn=`<button class="btn ghost" data-o="fire" data-id="${it.id}">Cho nghỉ</button>`;
+    else if(it.staff&&!it.lock&&it.ok()) btn=`<button class="btn dark" data-o="buy" data-id="${it.id}">Thuê</button>`;
+    else if(it.done) btn=`<button class="btn" disabled>${it.deco?'Đã có':'Đã thuê'}</button>`;
     else if(it.lock) btn=`<button class="btn" disabled>${it.lock}</button>`;
     else if(!it.ok()) btn=`<button class="btn" disabled>Đủ rồi</button>`;
     else btn=`<button class="btn ${S.money>=it.c?'dark':''}" data-o="buy" data-id="${it.id}" ${S.money>=it.c?'':'disabled'}>${fmt(it.c)}</button>`;
     return `<div class="item"><span class="e">${it.e}</span><span class="t"><b>${it.n}</b><small>${it.d}</small></span>${btn}</div>`;
   };
   const items=shopItems();
-  ov(`<div class="card"><h2>Sửa sang quán</h2><p class="sub">Tiền quán: <b>${fmt(S.money)}</b></p>
+  const wage=(S.staff.cleaner?WAGES.cleaner:0)+(S.staff.cashier?WAGES.cashier:0);
+  ov(`<div class="card"><h2>Sửa sang quán</h2><p class="sub">Tiền quán: <b class="${S.money<0?'neg':''}">${fmt(S.money)}</b> · Chi cố định mỗi ngày: <b>${fmt(RENT+wage)}</b> (mặt bằng${wage?' + lương':''})</p>
   <div class="sect">Đồ dùng & người phụ</div><div class="shop">${items.filter(i=>!i.deco).map(row).join('')}</div>
   <div class="sect">Trang trí · tăng uy tín</div><div class="shop">${items.filter(i=>i.deco).map(row).join('')}</div>
   <div class="actions"><span class="grow"></span><button class="btn primary" data-o="next">Sang ngày ${S.day+1} ➜</button></div></div>`);
