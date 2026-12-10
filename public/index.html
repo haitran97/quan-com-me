@@ -266,6 +266,12 @@ img.tiny{height:20px;width:auto;vertical-align:middle}
 /* ---------- overlays ---------- */
 #ov{position:fixed;inset:0;background:rgba(20,28,34,.55);display:grid;place-items:center;padding:16px;z-index:20;overflow-y:auto}
 .card{background:var(--paper);border-radius:18px;max-width:460px;width:100%;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.3);max-height:100%;overflow-y:auto}
+.card{position:relative}
+.pmenu{display:grid;gap:10px;margin-top:12px}
+.tlinks{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.xbtn{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.07);font-size:18px;font-weight:800;color:#3b2a1e;cursor:pointer;z-index:2}
+.xbtn:hover{background:rgba(0,0,0,.13)}
+.card:has(>.xbtn)>h2{padding-right:44px}
 .card h2{font-family:var(--f-display);font-weight:800;font-size:24px;margin:0 0 4px;line-height:1.15;text-wrap:balance}
 .card p{line-height:1.55;margin:6px 0}
 .card .sub{color:var(--muted);font-size:13px}
@@ -898,7 +904,7 @@ function endShift(){
   <div class="stat"><span>Doanh thu ca sáng</span><b class="pos">${fmt(sales)}</b></div>
   <div class="stat"><span>Sao trung bình</span><b>${avgSt?avgSt.toFixed(1):'–'} ★</b></div>
   <p class="sub">Nghỉ trưa, rửa bát, nấu món mới cho ca chiều 17:00–20:00.</p>
-  <div class="actions"><span class="grow"></span><button class="btn primary" data-o="chieu">Xem thực đơn ca chiều ➜</button></div></div>`);
+  <div class="actions"><button class="btn ghost" data-o="mhome" data-lose="1">🏠</button><span class="grow"></span><button class="btn primary" data-o="chieu">Xem thực đơn ca chiều ➜</button></div></div>`);
 }
 function makeCustomer(){
   const ty=pick(TYPES);
@@ -1325,6 +1331,7 @@ $('#stage').addEventListener('contextmenu',e=>{if(e.target.closest('.ktray'))e.p
 window.addEventListener('pointerup',holdEnd);
 window.addEventListener('pointercancel',()=>{if(!hold)return;hold=null;SND.scoopStop();renderPanel()}); // vuốt cuộn = huỷ lượt xúc
 window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(!e.repeat)goBack();return}
   if(!D||!$('#ov').hidden)return;
   if(e.code==='Space'&&!e.repeat&&D.serving&&D.serving.step==='build'&&curScreen==='kitchen'){e.preventDefault();holdStart();return}
   const k={Digit1:'counter',Digit2:'kitchen',Digit3:'cash',Digit4:'dining'}[e.code];if(k&&!e.repeat)go(k);
@@ -1363,30 +1370,53 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&D&&!D.ende
 $('#bPause').onclick=()=>{if(D&&!D.ended&&$('#ov').hidden)pause()};
 const sbtn=$('#bSound');const syncS=()=>{sbtn.textContent=SND.on?'🔊':'🔇';sbtn.setAttribute('aria-pressed',SND.on)};syncS();
 sbtn.onclick=()=>{SND.unlock();SND.toggle();syncS();if(SND.on&&D&&!D.ended&&!D.paused)SND.musicStart()};
-$('#bHelp').onclick=()=>{if(D&&!D.ended){D.paused=true;SND.musicStop()}showHelp()};
+$('#bHelp').onclick=()=>{if($('#ov .xbtn')&&$('#ov h2')?.textContent==='Cách chơi')return;if(D&&!D.ended&&!D.paused&&$('#ov').hidden){pause()}showHelp()};
 
 /* ================== MÀN HÌNH ================== */
-function ov(html){const o=$('#ov');o.innerHTML=html;o.hidden=false;o.scrollTop=0}
-function closeOv(){$('#ov').hidden=true;$('#ov').innerHTML=''}
+let ovPrev=null;
+function ov(html,keep){const o=$('#ov');o.innerHTML=html;o.hidden=false;o.scrollTop=0;if(!keep)ovPrev=null;if(!/titlecard/.test(html))armBack()}
+function ovPush(html){const o=$('#ov'),p=o.hidden?null:o.innerHTML;ov(html,1);ovPrev=p}
+function closeOv(){$('#ov').hidden=true;$('#ov').innerHTML='';ovPrev=null}
+const XB=(o='back')=>`<button class="xbtn" data-o="${o}" aria-label="Đóng" title="Đóng">✕</button>`;
+function confirmHome(msg){ovPush(`<div class="card">${XB()}<h2>Về màn hình chính?</h2><p class="sub">${msg}</p><div class="actions"><button class="btn ghost" data-o="home">🏠 Về màn hình chính</button><span class="grow"></span><button class="btn primary" data-o="back">Ở lại</button></div></div>`)}
+const LOSE_DAY='Ngày đang bán dở sẽ không được tính. Tiền và đồ đạc từ những ngày trước vẫn giữ nguyên.';
+/* Nút "quay lại" của điện thoại: không thoát khỏi trang khi đang chơi */
+function armBack(){if(window.top!==window)return;try{if(!(history.state&&history.state.qcm))history.pushState({qcm:1},'')}catch(e){}}
+function goBack(){
+  const x=$('#ov .xbtn');if(!$('#ov').hidden&&x){x.click();return true}
+  if($('#ov').hidden&&D&&!D.ended){if(D.serving&&D.serving.fridge){D.serving.fridge=false;renderPanel()}else pause();return true}
+  if(!$('#ov').hidden&&!$('#ov .titlecard')&&$('#ov [data-o="mhome"]')){$('#ov [data-o="mhome"]').click();return true}
+  return false;
+}
+window.addEventListener('popstate',()=>{if(goBack())armBack()});
 $('#ov').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='loginForm')doAuth('login')});
 $('#ov').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;OV[b.dataset.o]?.(b)});
 const OV={
   new(){S=fresh();save();menuBoard()},
   test(){enterTest()},
-  tgl(b){const id=b.dataset.id;if(id==='aunt')S.aunt=!S.aunt;else if(id==='money')S.money+=10000;else if(id==='day')S.day++;else S.decor=S.decor.filter(x=>x!==id);save();SND.play('click');shop()},
+  tgl(b){const id=b.dataset.id;if(id==='aunt')S.aunt=!S.aunt;else if(id==='money')S.money+=10000;else if(id==='day')S.day++;else S.decor=S.decor.filter(x=>x!==id);save();SND.play('click');shop(shopFrom)},
   cont(){menuBoard()},
   open(){closeOv();if(pendingShift==='chieu'&&D&&!D.ended)startShift('chieu');else startDay()},
   chieu(){menuBoard('chieu')},
   resume(){closeOv();if(D){D.paused=false;SND.musicStart()}},
-  shop(){shop()},
-  buy(b){const it=shopItems().find(x=>x.id===b.dataset.id);if(it&&it.ok()&&S.money>=it.c){S.money-=it.c;it.buy();SND.play('buy');save();shop()}},
+  shop(){shop('day')},
+  buy(b){const it=shopItems().find(x=>x.id===b.dataset.id);if(it&&it.ok()&&S.money>=it.c){S.money-=it.c;it.buy();SND.play('buy');save();shop(shopFrom)}},
   next(){S.day++;S.menu=null;save();menuBoard()},
   home(){closeOv();if(TEST)leaveTest();title()},
+  back(){const h=ovPrev;ovPrev=null;if(h)ov(h);else OV.resume()},
+  help(){ovPush(helpHTML(true))},
+  pausehome(){confirmHome(LOSE_DAY)},
+  mhome(b){if(b.dataset.lose)confirmHome(LOSE_DAY);else OV.home()},
+  quit(){S.day++;S.menu=null;save();OV.home()},
+  tshop(){shop('menu')},
+  menu(){menuBoard()},
+  snd(){SND.unlock();SND.toggle();syncS();pause()},
+  tsnd(){SND.unlock();SND.toggle();syncS();title()},
   login(){doAuth('login')},register(){doAuth('register')},
   guest(){guestMode=true;title()},
   logout(){CLOUD.logout();try{localStorage.removeItem(KEY)}catch(e){}S=fresh();guestMode=false;title()},
   top(){showTop()},
-  fire(b){const id=b.dataset.id;if(S.staff[id]){S.staff[id]=false;save();SND.play('click');shop()}},
+  fire(b){const id=b.dataset.id;if(S.staff[id]){S.staff[id]=false;save();SND.play('click');shop(shopFrom)}},
 };
 function title(){
   SND.musicStop();
@@ -1399,6 +1429,7 @@ function title(){
   ${CLOUD.ok&&!CLOUD.who&&!guestMode?loginForm():`${CLOUD.ok&&CLOUD.who?`<div class="who"><span>👤 <b>${esc(CLOUD.who.name)}</b> · tiến trình lưu trên mây</span><button class="linkbtn" data-o="logout">Đổi người chơi</button></div>`:''}
   ${saved&&saved.day>1?`<button class="btn primary" data-o="cont">Bán tiếp · Ngày ${S.day}</button><button class="btn ghost" data-o="new">Chơi lại từ đầu</button>`:`<button class="btn primary" data-o="new">Mở quán</button>`}`}
   ${CLOUD.ok?`<button class="btn ghost" data-o="top">🏆 Bảng xếp hạng</button>`:''}
+  <div class="tlinks"><button class="linkbtn" data-o="help">❓ Cách chơi</button><button class="linkbtn" data-o="tsnd">${SND.on?'🔊 Âm thanh: bật':'🔇 Âm thanh: tắt'}</button></div>
   <button class="linkbtn" data-o="test">🧪 Chế độ thử: mở hết tính năng (không lưu điểm)</button>
   <p class="sub" style="text-align:center;font-size:11.5px;margin:0">Bản chơi thử · Tranh vẽ món ăn và nhân vật bằng Gemini.<br>Phiên bản 1.1 · tự cập nhật</p></div></div>`);
 }
@@ -1427,7 +1458,7 @@ async function doAuth(kind){
   }catch(e){m.textContent=e.message;document.querySelectorAll('#loginForm button').forEach(b=>b.disabled=false)}
 }
 async function showTop(){
-  ov(`<div class="card"><h2>🏆 Bảng xếp hạng</h2><p class="sub">Xếp theo tổng doanh thu của quán.</p><div id="topList" class="toplist"><p class="sub">Đang tải…</p></div><div class="actions"><span class="grow"></span><button class="btn primary" data-o="home">Quay lại</button></div></div>`);
+  ov(`<div class="card">${XB('home')}<h2>🏆 Bảng xếp hạng</h2><p class="sub">Xếp theo tổng doanh thu của quán.</p><div id="topList" class="toplist"><p class="sub">Đang tải…</p></div><div class="actions"><span class="grow"></span><button class="btn primary" data-o="home">Quay lại</button></div></div>`);
   try{
     const rows=await CLOUD.top(),me=CLOUD.who&&CLOUD.who.name.toLowerCase();
     $('#topList').innerHTML=rows&&rows.length?`<ol>${rows.map((r,i)=>`<li class="${me&&String(r.name).toLowerCase()===me?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm">${esc(r.name)}</span><span class="vl">${fmt(r.earned)}<small>Ngày ${r.best_day|0} · ${Number(r.rep).toFixed(1)}★ · ${r.served|0} khách</small></span></li>`).join('')}</ol>`:'<p class="sub">Chưa có ai trên bảng. Hãy là người đầu tiên!</p>';
@@ -1441,12 +1472,15 @@ function menuBoard(sh='sang'){
   ov(`<div class="card" style="padding:14px"><div class="board"><h2>Thực đơn ${sh==='sang'?'ca sáng':'ca chiều'}</h2><div class="d">Ngày ${S.day} · ${sh==='sang'?'10:00 – 13:00':'17:00 – 20:00'} · cơm trắng 10k/suất</div><ul>${items}</ul>
   <div class="fine">Giá trên là suất vừa · ít rẻ hơn, nhiều đắt hơn · mang về +2k hộp</div></div>
   ${S.day===1&&sh==='sang'?`<p class="sub">Mỗi ngày có 2 ca: sáng 10:00–13:00 và chiều 17:00–20:00, mỗi ca một thực đơn khác nhau, khoảng 10 khách. Mỗi ca chơi chừng 2 phút.</p>`:''}
-  <div class="actions">${TEST&&sh==='sang'?'<button class="btn ghost" data-o="shop">🧪 Sửa sang quán</button>':''}<span class="grow"></span><button class="btn primary" data-o="open">${sh==='sang'?'Mở hàng ca sáng!':'Mở hàng ca chiều!'}</button></div></div>`);
+  <div class="actions"><button class="btn ghost" data-o="mhome" ${sh==='chieu'?'data-lose="1"':''}>🏠</button>${TEST&&sh==='sang'?'<button class="btn ghost" data-o="tshop">🧪 Sửa sang quán</button>':''}<span class="grow"></span><button class="btn primary" data-o="open">${sh==='sang'?'Mở hàng ca sáng!':'Mở hàng ca chiều!'}</button></div></div>`);
 }
-function pause(){D.paused=true;SND.musicStop();SND.scoopStop();ov(`<div class="card"><h2>Tạm nghỉ</h2><p class="sub">Quán đang tạm dừng, khách đứng yên chờ bạn.</p><div class="actions"><button class="btn ghost" data-o="home">Về màn hình chính</button><span class="grow"></span><button class="btn primary" data-o="resume">Bán tiếp</button></div></div>`)}
-function showHelp(){
-  ov(`<div class="card"><h2>Cách chơi</h2><ol class="help">
+function pause(){D.paused=true;SND.musicStop();SND.scoopStop();ov(`<div class="card">${XB('resume')}<h2>Tạm nghỉ</h2><p class="sub">Quán đang tạm dừng, khách đứng yên chờ bạn.</p>
+<div class="pmenu"><button class="btn primary" data-o="resume">▶ Bán tiếp</button><button class="btn ghost" data-o="help">❓ Cách chơi</button><button class="btn ghost" data-o="snd">${SND.on?'🔇 Tắt âm thanh':'🔊 Bật âm thanh'}</button><button class="btn ghost" data-o="pausehome">🏠 Về màn hình chính</button></div></div>`)}
+function showHelp(){ovPush(helpHTML())}
+function helpHTML(){
+  return `<div class="card">${XB()}<h2>Cách chơi</h2><ol class="help">
   <li><b>Quán có 4 khu:</b> Tiếp khách, Làm cơm, Thu ngân, Bàn ăn. Chuyển khu bằng thanh dưới cùng, vuốt ngang, hoặc phím 1–4. Số đỏ nhấp nháy là chỗ đang cần bạn.</li>
+  <li><b>Tạm dừng:</b> nút ⏸ trên cùng, phím Esc, hoặc nút quay lại của điện thoại. Từ đó có thể xem cách chơi, tắt tiếng hoặc về màn hình chính.</li>
   <li><b>Khách vào hàng chờ.</b> Chạm vào bất kỳ ai trong hàng để phục vụ người đó trước (trước khi lấy đĩa/hộp). Vòng quanh khách là độ kiên nhẫn; hết thì khách bỏ đi.</li>
   <li><b>Lấy đĩa hoặc hộp</b> theo lời khách: ăn tại quán hay mang về. Đĩa sạch có hạn, phải dọn bàn để rửa.</li>
   <li><b>Xới cơm, xúc món.</b> Giữ ngón tay lên khay món khách gọi, thả khi vạch nằm trong vùng xanh khách muốn (ít / vừa / nhiều). <b>Mỗi món chỉ múc 1 lần</b>, trượt là không sửa được.</li>
@@ -1456,7 +1490,7 @@ function showHelp(){
   <li><b>Chi phí mỗi ngày:</b> tiền chợ (45% tiền cơm), nhập nước (50% tiền nước), mặt bằng & điện nước 150k, lương nhân viên (dọn dẹp 90k, thu ngân 110k). Lỗ thì có thể cho nhân viên nghỉ.</li>
   <li><b>Ăn tại quán:</b> khách ngồi ăn xong để lại bát bẩn, bấm vào bàn để dọn.</li>
   <li>Khách chấm sao theo 3 điều: <b>múc chính xác</b>, <b>múc nhanh</b> và <b>không để chờ lâu</b>. sao cao thì uy tín tăng và ngày sau đông khách hơn. Cuối ngày mua đồ, thuê người, trang trí quán.</li></ol>
-  <div class="actions"><span class="grow"></span><button class="btn primary" data-o="resume">Hiểu rồi</button></div></div>`);
+  <div class="actions"><span class="grow"></span><button class="btn primary" data-o="back">Hiểu rồi</button></div></div>`;
 }
 function endDay(){
   D.ended=true;hold=null;SND.scoopStop();SND.musicStop();SND.play('close');
@@ -1484,7 +1518,7 @@ function endDay(){
   <div class="stat"><span>Uy tín quán</span><b class="${S.rep>=old?'pos':'neg'}">${old.toFixed(1)} → ${S.rep.toFixed(1)}</b></div>
   ${revs?`<div class="revs">${revs}</div>`:''}
   ${!S.aunt?`<div class="goal">🧑‍🍳 Dì sẽ đến phụ khi quán phục vụ đủ ${AUNT_GOAL.served} khách và uy tín từ ${AUNT_GOAL.rep} ★ (đã phục vụ ${S.served}).</div>`:''}
-  <div class="actions"><span class="grow"></span><button class="btn primary" data-o="shop">Sửa sang quán ➜</button></div></div>`;
+  <div class="actions"><button class="btn ghost" data-o="quit">🏠 Lưu và nghỉ</button><span class="grow"></span><button class="btn primary" data-o="shop">Sửa sang quán ➜</button></div></div>`;
   if(unlockAunt){
     OV.aunt=()=>ov(d);
     ov(`<div class="card cele"><div class="big">${CF('di',['ratvui','vui'])}</div><h2>Dì đến phụ quán!</h2><p>Quán đông và được khen nhiều, Dì xin nghỉ việc cũ để về phụ Mẹ.</p><p class="sub">Từ giờ Dì lo xới cơm và đóng gói suất mang về. Mẹ chỉ cần xúc thức ăn.</p><button class="btn primary" data-o="aunt">Tuyệt quá!</button></div>`);
@@ -1500,7 +1534,8 @@ function shopItems(){
     ...DECOR.map(x=>({id:'d_'+x.id,did:x.id,n:x.n,e:x.e,c:x.c,d:x.d,deco:true,ok:()=>!S.decor.includes(x.id),buy(){S.decor.push(x.id)},done:S.decor.includes(x.id)})),
   ];
 }
-function shop(){
+let shopFrom='day';
+function shop(from){shopFrom=from||shopFrom;
   const row=it=>{
     let btn;
     if(TEST&&it.deco&&it.done) btn=`<button class="btn ghost" data-o="tgl" data-id="${it.did}">Bỏ đi</button>`;
@@ -1514,14 +1549,14 @@ function shop(){
   };
   const items=shopItems();
   const wage=(S.staff.cleaner?WAGES.cleaner:0)+(S.staff.cashier?WAGES.cashier:0);
-  ov(`<div class="card"><h2>Sửa sang quán</h2><p class="sub">Tiền quán: <b class="${S.money<0?'neg':''}">${fmt(S.money)}</b> · Chi cố định mỗi ngày: <b>${fmt(RENT+wage)}</b> (mặt bằng${wage?' + lương':''})</p>
+  ov(`<div class="card">${shopFrom==='menu'?XB('menu'):''}<h2>Sửa sang quán</h2><p class="sub">Tiền quán: <b class="${S.money<0?'neg':''}">${fmt(S.money)}</b> · Chi cố định mỗi ngày: <b>${fmt(RENT+wage)}</b> (mặt bằng${wage?' + lương':''})</p>
   ${TEST?`<div class="sect">🧪 Chế độ thử</div><div class="shop">
     <div class="item"><span class="e">${CI('di')}</span><span class="t"><b>Dì phụ bếp</b><small>${S.aunt?'Đang có Dì: Dì tự xới cơm, tự gói hộp':'Không có Dì: Mẹ tự làm hết'}</small></span><button class="btn ghost" data-o="tgl" data-id="aunt">${S.aunt?'Cho Dì nghỉ':'Gọi Dì'}</button></div>
     <div class="item"><span class="e">💰</span><span class="t"><b>Thêm tiền</b><small>Cộng 10 triệu để mua thử đồ</small></span><button class="btn ghost" data-o="tgl" data-id="money">+10 triệu</button></div>
     <div class="item"><span class="e">📅</span><span class="t"><b>Nhảy ngày</b><small>Ngày càng cao thước chạy càng nhanh</small></span><button class="btn ghost" data-o="tgl" data-id="day">+1 ngày</button></div></div>`:''}
   <div class="sect">Đồ dùng & người phụ</div><div class="shop">${items.filter(i=>!i.deco).map(row).join('')}</div>
   <div class="sect">Trang trí · tăng uy tín</div><div class="shop">${items.filter(i=>i.deco).map(row).join('')}</div>
-  <div class="actions"><span class="grow"></span><button class="btn primary" data-o="next">Sang ngày ${S.day+1} ➜</button></div></div>`);
+  <div class="actions">${shopFrom==='menu'?'<button class="btn ghost" data-o="menu">← Quay lại thực đơn</button><span class="grow"></span>':`<button class="btn ghost" data-o="quit">🏠 Lưu và nghỉ</button><span class="grow"></span><button class="btn primary" data-o="next">Sang ngày ${S.day+1} ➜</button>`}</div></div>`);
 }
 
 title();
