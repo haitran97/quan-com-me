@@ -1322,7 +1322,7 @@ function title(){
   ${CLOUD.ok&&!CLOUD.who&&!guestMode?loginForm():`${CLOUD.ok&&CLOUD.who?`<div class="who"><span>👤 <b>${esc(CLOUD.who.name)}</b> · tiến trình lưu trên mây</span><button class="linkbtn" data-o="logout">Đổi người chơi</button></div>`:''}
   ${saved&&saved.day>1?`<button class="btn primary" data-o="cont">Bán tiếp · Ngày ${S.day}</button><button class="btn ghost" data-o="new">Chơi lại từ đầu</button>`:`<button class="btn primary" data-o="new">Mở quán</button>`}`}
   ${CLOUD.ok?`<button class="btn ghost" data-o="top">🏆 Bảng xếp hạng</button>`:''}
-  <p class="sub" style="text-align:center;font-size:11.5px;margin:0">Bản chơi thử · Tranh vẽ món ăn và nhân vật bằng Gemini.</p></div></div>`);
+  <p class="sub" style="text-align:center;font-size:11.5px;margin:0">Bản chơi thử · Tranh vẽ món ăn và nhân vật bằng Gemini.<br>Phiên bản 1.1 · tự cập nhật</p></div></div>`);
 }
 let guestMode=false;
 function loginForm(){
