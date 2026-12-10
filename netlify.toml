@@ -1,0 +1,18 @@
+# Netlify: mỗi lần có commit mới trên nhánh main, Netlify tự chạy lệnh dưới rồi đăng thư mục public/
+[build]
+  publish = "public"
+  command = "sh scripts/make-config.sh"
+
+# Ảnh ít đổi: cho trình duyệt nhớ lâu. Trang chính và config luôn lấy bản mới.
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/config.js"
+  [headers.values]
+    Cache-Control = "no-cache"
