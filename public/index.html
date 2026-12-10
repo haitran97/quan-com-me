@@ -515,6 +515,13 @@ img.mini{width:28px;height:23px}
 .tbl.dirty:active{transform:scale(.97)}
 .tbl.dirty:focus-visible{outline:3px solid var(--blue);outline-offset:4px;border-radius:10px}
 @media (prefers-reduced-motion:reduce){.tbl.dirty .tcall,.tbl .eater img{animation:none}}
+
+/* chọn khách ở quầy */
+.qrow .cust.pickable{cursor:pointer;border-radius:14px;transition:transform .12s}
+.qrow .cust.pickable:hover,.qrow .cust.pickable:focus-visible{transform:translateY(-4px)}
+.qrow .cust.pickable:active{transform:scale(.94)}
+.qrow .cust.pickable .tag::after{content:" · chọn";font-weight:800}
+.qrow .cust.pickable.low{animation:bdp 1s ease-in-out infinite}
 </style>
 
 </head>
@@ -895,9 +902,9 @@ function spawn(){
   const c=makeCustomer();D.queue.push(c);D.all.set(c.id,c);D.spawned++;sceneDirty=true;
   if(!D.serving) beginServe();
 }
-function beginServe(){
+function beginServe(pick){
   if(D.serving||!D.queue.length) return;
-  const c=D.queue[0];c.phase='serving';
+  const c=pick&&D.queue.includes(pick)?pick:D.queue[0];c.phase='serving';
   D.serving={c,step:'container',mistakes:0,sc:{},active:'rice',last:null,pack:{dua:false,thia:false,canh:false},startPat:c.pat/c.maxPat};
   const zo=ZOFF();D.serving.off={rice:Math.round(rnd(-zo,zo))};c.items.forEach(i=>D.serving.off[i.d]=Math.round(rnd(-zo,zo)));D.menu.forEach(d=>{if(D.serving.off[d]==null)D.serving.off[d]=Math.round(rnd(-zo,zo))});
   if(S.aunt) D.serving.sc.rice=Math.round(center(c.rice,D.serving.off.rice));
@@ -1068,7 +1075,7 @@ function renderScene(){
   // --- Tiếp khách
   const waiting=D.queue.filter(c=>c!==cur);
   $('#counterScene').innerHTML=`
-    <div class="qline"><span class="qlabel">Hàng chờ · ${waiting.length}</span><div class="qrow">${waiting.map(c=>custHTML(c)).join('')||'<span class="empty">Chưa có ai xếp hàng</span>'}</div></div>
+    <div class="qline"><span class="qlabel">Hàng chờ · ${waiting.length}${waiting.length&&(!s||s.step==='container')?' · 👆 chạm để chọn khách':''}</span><div class="qrow">${waiting.map(c=>custHTML(c,!s||s.step==='container'?'pickable':'')).join('')||'<span class="empty">Chưa có ai xếp hàng</span>'}</div></div>
     <div class="stg">${cur?bigCust(cur,s.step==='container'?`“${esc(cur.speech)}”`:(s.step==='pack'?'Gói giúp nhé!':'Nhiều thức ăn vào nha!')):`<div class="nobody">${D.t>=D.len?'Hết giờ bán · phục vụ nốt khách còn lại':'Đang chờ khách…'}</div>`}
       <div class="woodbar"></div></div>`;
   // --- Thu ngân
@@ -1139,7 +1146,7 @@ function counterAct(){
   const c=s.c;
   if(s.step==='container'){
     const needPlate=c.mode==='dine'&&D.clean<=0,needBox=c.mode==='take'&&S.boxes<=0;
-    return tut('Nghe khách nói: ăn ở đây thì lấy <b>Đĩa</b>, mang về thì lấy <b>Hộp</b>. Lấy xong sẽ tự sang bếp.')+
+    return tut('Nghe khách nói: ăn ở đây thì lấy <b>Đĩa</b>, mang về thì lấy <b>Hộp</b>. Muốn phục vụ người khác trước? Chạm vào họ trong hàng chờ.')+
     `<div class="grid2"><button class="btn big plateb call" data-a="plate"><span class="bi">🍽️</span>Lấy đĩa<small>Ăn tại quán · còn ${D.clean} sạch</small></button><button class="btn big boxb call" data-a="box"><span class="bi">🥡</span>Lấy hộp<small>Mang về · còn ${S.boxes}</small></button></div>`+
     (needPlate||needBox?`<div class="actions"><span class="sub grow warnline">${needPlate?'Hết đĩa sạch: sang Bàn ăn dọn bàn, hoặc':'Hết hộp:'}</span><button class="btn ghost" data-a="away">Xin lỗi, hết đồ</button></div>`:'');
   }
@@ -1278,6 +1285,21 @@ function sceneTap(e){
   if(c){const cu=D.all.get(+c.dataset.cid);if(cu&&cu.phase==='pay'&&!S.staff.cashier){D.paying=cu;D.given=[];SND.play('click');renderPanel()}}
 }
 ['#diningScene','#cashScene'].forEach(id=>{$(id).addEventListener('pointerdown',sceneTap);$(id).addEventListener('click',e=>{if(e.detail===0)sceneTap(e)})});
+// chọn khách muốn phục vụ ở quầy
+function pickCustomer(c){
+  if(!D||!c||c.phase!=='queue')return;
+  const s=D.serving;
+  if(s&&s.step!=='container'){toast(`Đang làm suất cho ${s.c.ty.n}, xong suất này mới đổi khách được.`);SND.play('wrong');return}
+  if(s){s.c.phase='queue';D.serving=null}
+  SND.play('click');beginServe(c);
+}
+function counterTap(e){
+  if(!D)return;
+  const el=e.target.closest('.qrow .cust[data-cid]');if(!el)return;
+  pickCustomer(D.all.get(+el.dataset.cid));
+}
+$('#counterScene').addEventListener('pointerdown',counterTap);
+$('#counterScene').addEventListener('click',e=>{if(e.detail===0)counterTap(e)});
 // vuốt ngang để đổi màn hình
 (()=>{let sx=null,sy=0;const st=$('#stage');
   st.addEventListener('touchstart',e=>{if(e.target.closest('.notes,.ktrays,.qrow'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
@@ -1369,7 +1391,7 @@ function pause(){D.paused=true;SND.musicStop();SND.scoopStop();ov(`<div class="c
 function showHelp(){
   ov(`<div class="card"><h2>Cách chơi</h2><ol class="help">
   <li><b>Quán có 4 khu:</b> Tiếp khách, Làm cơm, Thu ngân, Bàn ăn. Chuyển khu bằng thanh dưới cùng, vuốt ngang, hoặc phím 1–4. Số đỏ nhấp nháy là chỗ đang cần bạn.</li>
-  <li><b>Khách vào hàng chờ.</b> Vòng quanh khách là độ kiên nhẫn; hết thì khách bỏ đi.</li>
+  <li><b>Khách vào hàng chờ.</b> Chạm vào bất kỳ ai trong hàng để phục vụ người đó trước (trước khi lấy đĩa/hộp). Vòng quanh khách là độ kiên nhẫn; hết thì khách bỏ đi.</li>
   <li><b>Lấy đĩa hoặc hộp</b> theo lời khách: ăn tại quán hay mang về. Đĩa sạch có hạn, phải dọn bàn để rửa.</li>
   <li><b>Xới cơm, xúc món.</b> Chọn đúng món khách gọi, giữ nút Xúc và thả khi vạch nằm trong vùng khách muốn (ít / vừa / nhiều). Xúc lại được.</li>
   <li><b>Mang về</b> thì đóng gói đủ đũa, thìa, canh.</li>
