@@ -849,9 +849,13 @@ function scoopScore(v,l,o=0){
 function dir(v,l,o=0){const [a,b]=Z(l,o);return v<a?'less':v>b?'more':'ok'}
 
 /* ================== LƯU GAME ================== */
-const KEY='quancomme_v1';
+let KEY='quancomme_v1', TEST=false;
 const fresh=()=>({day:1,money:200,rep:3.5,served:0,earned:0,plates:6,boxes:12,tables:6,staff:{cleaner:false,cashier:false},aunt:false,decor:[],menu:null});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}CLOUD.push(S)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!TEST)CLOUD.push(S)}
+/* Chế độ thử: mở sẵn mọi thứ, lưu riêng, không lên mây/bảng xếp hạng */
+const testState=()=>Object.assign(fresh(),{day:6,money:50000,rep:4.6,served:40,plates:14,boxes:60,tables:9,staff:{cleaner:true,cashier:true},aunt:true,decor:DECOR.map(d=>d.id)});
+function enterTest(){TEST=true;KEY='quancomme_test';S=testState();save();menuBoard()}
+function leaveTest(){TEST=false;KEY='quancomme_v1'}
 function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
 let S=fresh(), D=null, uid=0, sceneDirty=true, hold=null;
 const decorPat=()=>S.decor.reduce((t,id)=>t+(DECOR.find(d=>d.id===id)?.pat||0),0);
@@ -1152,7 +1156,7 @@ function live(){
   const SH=SHIFTS[D.shift],mins=Math.min(180,Math.floor(D.t/D.len*180)),hh=SH.h+Math.floor(mins/60),mm=mins%60;
   const k=`${S.day}|${D.shift}|${hh}:${mm}|${S.money}|${S.rep}|${D.clean}|${S.boxes}|${D.t>=D.len}`;
   if(live.k!==k){live.k=k;
-    $('#hud').innerHTML=`<span class="chip">Ngày ${S.day} · ${SH.ic} ${SH.n}</span><span class="chip clock">🕐 ${hh}:${String(mm).padStart(2,'0')}${D.t>=D.len?' · hết giờ':''}</span><span class="chip">💰 ${fmt(S.money)}</span><span class="chip">⭐ ${S.rep.toFixed(1)}</span><span class="chip ${D.clean<=1?'low':''}">🍽️ ${D.clean}/${S.plates}</span><span class="chip ${S.boxes<=2?'low':''}">🥡 ${S.boxes}</span>`;
+    $('#hud').innerHTML=`${TEST?'<span class="chip low">🧪 Thử</span>':''}<span class="chip">Ngày ${S.day} · ${SH.ic} ${SH.n}</span><span class="chip clock">🕐 ${hh}:${String(mm).padStart(2,'0')}${D.t>=D.len?' · hết giờ':''}</span><span class="chip">💰 ${fmt(S.money)}</span><span class="chip">⭐ ${S.rep.toFixed(1)}</span><span class="chip ${D.clean<=1?'low':''}">🍽️ ${D.clean}/${S.plates}</span><span class="chip ${S.boxes<=2?'low':''}">🥡 ${S.boxes}</span>`;
   }
   // huy hiệu trên thanh điều hướng
   const low=a=>a.some(c=>patOf(c)<.3);
@@ -1368,6 +1372,8 @@ $('#ov').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='logi
 $('#ov').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;OV[b.dataset.o]?.(b)});
 const OV={
   new(){S=fresh();save();menuBoard()},
+  test(){enterTest()},
+  tgl(b){const id=b.dataset.id;if(id==='aunt')S.aunt=!S.aunt;else if(id==='money')S.money+=10000;else if(id==='day')S.day++;else S.decor=S.decor.filter(x=>x!==id);save();SND.play('click');shop()},
   cont(){menuBoard()},
   open(){closeOv();if(pendingShift==='chieu'&&D&&!D.ended)startShift('chieu');else startDay()},
   chieu(){menuBoard('chieu')},
@@ -1375,7 +1381,7 @@ const OV={
   shop(){shop()},
   buy(b){const it=shopItems().find(x=>x.id===b.dataset.id);if(it&&it.ok()&&S.money>=it.c){S.money-=it.c;it.buy();SND.play('buy');save();shop()}},
   next(){S.day++;S.menu=null;save();menuBoard()},
-  home(){closeOv();title()},
+  home(){closeOv();if(TEST)leaveTest();title()},
   login(){doAuth('login')},register(){doAuth('register')},
   guest(){guestMode=true;title()},
   logout(){CLOUD.logout();try{localStorage.removeItem(KEY)}catch(e){}S=fresh();guestMode=false;title()},
@@ -1393,6 +1399,7 @@ function title(){
   ${CLOUD.ok&&!CLOUD.who&&!guestMode?loginForm():`${CLOUD.ok&&CLOUD.who?`<div class="who"><span>👤 <b>${esc(CLOUD.who.name)}</b> · tiến trình lưu trên mây</span><button class="linkbtn" data-o="logout">Đổi người chơi</button></div>`:''}
   ${saved&&saved.day>1?`<button class="btn primary" data-o="cont">Bán tiếp · Ngày ${S.day}</button><button class="btn ghost" data-o="new">Chơi lại từ đầu</button>`:`<button class="btn primary" data-o="new">Mở quán</button>`}`}
   ${CLOUD.ok?`<button class="btn ghost" data-o="top">🏆 Bảng xếp hạng</button>`:''}
+  <button class="linkbtn" data-o="test">🧪 Chế độ thử: mở hết tính năng (không lưu điểm)</button>
   <p class="sub" style="text-align:center;font-size:11.5px;margin:0">Bản chơi thử · Tranh vẽ món ăn và nhân vật bằng Gemini.<br>Phiên bản 1.1 · tự cập nhật</p></div></div>`);
 }
 let guestMode=false;
@@ -1434,7 +1441,7 @@ function menuBoard(sh='sang'){
   ov(`<div class="card" style="padding:14px"><div class="board"><h2>Thực đơn ${sh==='sang'?'ca sáng':'ca chiều'}</h2><div class="d">Ngày ${S.day} · ${sh==='sang'?'10:00 – 13:00':'17:00 – 20:00'} · cơm trắng 10k/suất</div><ul>${items}</ul>
   <div class="fine">Giá trên là suất vừa · ít rẻ hơn, nhiều đắt hơn · mang về +2k hộp</div></div>
   ${S.day===1&&sh==='sang'?`<p class="sub">Mỗi ngày có 2 ca: sáng 10:00–13:00 và chiều 17:00–20:00, mỗi ca một thực đơn khác nhau, khoảng 10 khách. Mỗi ca chơi chừng 2 phút.</p>`:''}
-  <div class="actions"><span class="grow"></span><button class="btn primary" data-o="open">${sh==='sang'?'Mở hàng ca sáng!':'Mở hàng ca chiều!'}</button></div></div>`);
+  <div class="actions">${TEST&&sh==='sang'?'<button class="btn ghost" data-o="shop">🧪 Sửa sang quán</button>':''}<span class="grow"></span><button class="btn primary" data-o="open">${sh==='sang'?'Mở hàng ca sáng!':'Mở hàng ca chiều!'}</button></div></div>`);
 }
 function pause(){D.paused=true;SND.musicStop();SND.scoopStop();ov(`<div class="card"><h2>Tạm nghỉ</h2><p class="sub">Quán đang tạm dừng, khách đứng yên chờ bạn.</p><div class="actions"><button class="btn ghost" data-o="home">Về màn hình chính</button><span class="grow"></span><button class="btn primary" data-o="resume">Bán tiếp</button></div></div>`)}
 function showHelp(){
@@ -1490,13 +1497,14 @@ function shopItems(){
     {id:'table',n:'Kê thêm bàn ghế',e:'🪑',c:120,d:`Đang có ${S.tables}/9 bàn`,ok:()=>S.tables<9,buy(){S.tables++}},
     {id:'cleaner',staff:true,n:'Nhân viên dọn dẹp',e:CI('don'),c:0,d:`Tự dọn bàn, rửa bát · trả lương ${WAGES.cleaner}k mỗi ngày`,lock:S.day<2?'Mở sau ngày 2':null,ok:()=>!S.staff.cleaner&&S.day>=2,buy(){S.staff.cleaner=true},done:S.staff.cleaner},
     {id:'cashier',staff:true,n:'Thu ngân',e:CI('thungan'),c:0,d:`Tự thu tiền, thối tiền · trả lương ${WAGES.cashier}k mỗi ngày`,lock:S.day<4?'Mở sau ngày 4':null,ok:()=>!S.staff.cashier&&S.day>=4,buy(){S.staff.cashier=true},done:S.staff.cashier},
-    ...DECOR.map(x=>({id:'d_'+x.id,n:x.n,e:x.e,c:x.c,d:x.d,deco:true,ok:()=>!S.decor.includes(x.id),buy(){S.decor.push(x.id)},done:S.decor.includes(x.id)})),
+    ...DECOR.map(x=>({id:'d_'+x.id,did:x.id,n:x.n,e:x.e,c:x.c,d:x.d,deco:true,ok:()=>!S.decor.includes(x.id),buy(){S.decor.push(x.id)},done:S.decor.includes(x.id)})),
   ];
 }
 function shop(){
   const row=it=>{
     let btn;
-    if(it.staff&&it.done) btn=`<button class="btn ghost" data-o="fire" data-id="${it.id}">Cho nghỉ</button>`;
+    if(TEST&&it.deco&&it.done) btn=`<button class="btn ghost" data-o="tgl" data-id="${it.did}">Bỏ đi</button>`;
+    else if(it.staff&&it.done) btn=`<button class="btn ghost" data-o="fire" data-id="${it.id}">Cho nghỉ</button>`;
     else if(it.staff&&!it.lock&&it.ok()) btn=`<button class="btn dark" data-o="buy" data-id="${it.id}">Thuê</button>`;
     else if(it.done) btn=`<button class="btn" disabled>${it.deco?'Đã có':'Đã thuê'}</button>`;
     else if(it.lock) btn=`<button class="btn" disabled>${it.lock}</button>`;
@@ -1507,6 +1515,10 @@ function shop(){
   const items=shopItems();
   const wage=(S.staff.cleaner?WAGES.cleaner:0)+(S.staff.cashier?WAGES.cashier:0);
   ov(`<div class="card"><h2>Sửa sang quán</h2><p class="sub">Tiền quán: <b class="${S.money<0?'neg':''}">${fmt(S.money)}</b> · Chi cố định mỗi ngày: <b>${fmt(RENT+wage)}</b> (mặt bằng${wage?' + lương':''})</p>
+  ${TEST?`<div class="sect">🧪 Chế độ thử</div><div class="shop">
+    <div class="item"><span class="e">${CI('di')}</span><span class="t"><b>Dì phụ bếp</b><small>${S.aunt?'Đang có Dì: Dì tự xới cơm, tự gói hộp':'Không có Dì: Mẹ tự làm hết'}</small></span><button class="btn ghost" data-o="tgl" data-id="aunt">${S.aunt?'Cho Dì nghỉ':'Gọi Dì'}</button></div>
+    <div class="item"><span class="e">💰</span><span class="t"><b>Thêm tiền</b><small>Cộng 10 triệu để mua thử đồ</small></span><button class="btn ghost" data-o="tgl" data-id="money">+10 triệu</button></div>
+    <div class="item"><span class="e">📅</span><span class="t"><b>Nhảy ngày</b><small>Ngày càng cao thước chạy càng nhanh</small></span><button class="btn ghost" data-o="tgl" data-id="day">+1 ngày</button></div></div>`:''}
   <div class="sect">Đồ dùng & người phụ</div><div class="shop">${items.filter(i=>!i.deco).map(row).join('')}</div>
   <div class="sect">Trang trí · tăng uy tín</div><div class="shop">${items.filter(i=>i.deco).map(row).join('')}</div>
   <div class="actions"><span class="grow"></span><button class="btn primary" data-o="next">Sang ngày ${S.day+1} ➜</button></div></div>`);
