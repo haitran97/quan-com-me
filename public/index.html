@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Patrick+Hand&display=swap">
 <style>
-:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0}
 /* Layout: one-screen game. Red shop sign + HUD on top, the quán (queue → counter → cashier → tables) scrolls in the middle, action tray docked at the bottom. Single committed light look: tiled floor, inox counter, blue plastic tables, red stools. */
 :root{
@@ -27,7 +26,9 @@ body{margin:0}
   color-scheme:light;
 }
 [hidden]{display:none!important}
-html,body{height:100%}
+/* Chiều cao = đúng phần màn hình nhìn thấy (trừ thanh địa chỉ của trình duyệt điện thoại) */
+html{height:100%;overflow:hidden}
+body{height:100%;height:100dvh;height:var(--appH,100dvh)}
 body{
   background-color:var(--tile);color:var(--ink);font-family:var(--f-body);font-size:14px;
   background-image:linear-gradient(var(--grout) 1px,transparent 1px),linear-gradient(90deg,var(--grout) 1px,transparent 1px);
@@ -36,7 +37,7 @@ body{
 *{box-sizing:border-box}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-#app{height:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;background:#e9dfcf;box-shadow:0 0 0 1px var(--line)}
+#app{height:100%;padding-top:env(safe-area-inset-top,0px);max-width:760px;margin:0 auto;display:flex;flex-direction:column;background:#e9dfcf;box-shadow:0 0 0 1px var(--line)}
 #scene .zone h3{color:#5b4632;width:fit-content;max-width:100%;background:rgba(255,251,244,.88);padding:3px 9px;border-radius:8px;box-shadow:0 1px 3px rgba(60,40,20,.15)}
 #scene .zone h3 span{color:#7a6550}
 
@@ -275,7 +276,7 @@ img.tiny{height:20px;width:auto;vertical-align:middle}
 .card h2{font-family:var(--f-display);font-weight:800;font-size:24px;margin:0 0 4px;line-height:1.15;text-wrap:balance}
 .card p{line-height:1.55;margin:6px 0}
 .card .sub{color:var(--muted);font-size:13px}
-.titlecard{padding:0;overflow:hidden}
+.titlecard{padding:0;overflow:hidden auto}
 .front{position:relative;aspect-ratio:1792/2240;background:#23324a url(img/bg_front.webp) center/cover no-repeat;container-type:inline-size;overflow:hidden}
 .front .signtxt{position:absolute;left:13.1%;width:74.4%;top:28.6%;height:11.6%;margin:0;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;color:var(--sign-ink);font-size:8cqw;letter-spacing:.02em;line-height:1;white-space:nowrap;text-shadow:0 .5cqw 0 var(--sign-dk),0 0 3cqw rgba(255,212,59,.35);animation:glow 3s ease-in-out infinite}
 @keyframes glow{50%{text-shadow:0 .5cqw 0 var(--sign-dk),0 0 5cqw rgba(255,212,59,.6)}}
@@ -501,6 +502,17 @@ img.mini{width:28px;height:23px}
 .toplist .vl small{display:block;font-weight:600;font-size:11.5px;color:var(--muted)}
 .titlecard.compact .front{aspect-ratio:1792/1450;background-position:center 18%}
 .titlecard.compact .signtxt{top:34.4%;height:17.9%}.titlecard.compact .bandtxt{top:52.3%;height:5.6%}
+/* Màn hình thấp (điện thoại có thanh địa chỉ): ảnh mặt tiền cắt gọn và nhỏ lại để thấy nút bấm */
+@media (max-height:820px){
+  .titlecard .front{aspect-ratio:1792/1450;background-position:center 18%}
+  .titlecard .signtxt{top:34.4%;height:17.9%}.titlecard .bandtxt{top:52.3%;height:5.6%}
+  .titlecard{max-width:max(250px,min(460px,calc((100dvh - 330px)*1.236)))}
+  .titlecard .body{gap:8px;padding:12px 14px 14px}
+}
+@media (max-height:620px){.titlecard .body>p.sub:first-child{display:none}}
+/* Nút cuối bảng luôn hiện ở đáy, kể cả khi nội dung dài phải cuộn */
+.card>.actions:last-child{position:sticky;bottom:-18px;margin:12px -18px -18px;padding:10px 18px 16px;background:var(--paper);border-top:1px solid var(--line);z-index:2;border-radius:0 0 18px 18px}
+.card.pad14>.actions:last-child{bottom:-14px;margin:10px -14px -14px;padding:10px 14px 14px}
 /* bàn ăn vẽ lại */
 .s-dining .tables{margin-top:auto;padding:30px 14px 26px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}
 @media (min-width:600px){.s-dining .tables{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -1273,7 +1285,9 @@ function fitTrays(){
   el.style.gridTemplateColumns=`repeat(${best.cols},minmax(0,1fr))`;
   el.style.setProperty('--ti',Math.max(34,Math.min(120,Math.floor(best.size)))+'px');
 }
-window.addEventListener('resize',()=>{if(D)fitTrays()});
+function fitApp(){document.documentElement.style.setProperty('--appH',window.innerHeight+'px');if(D)fitTrays()}
+fitApp();window.addEventListener('resize',fitApp);window.addEventListener('orientationchange',()=>setTimeout(fitApp,300));
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(Math.abs(innerHeight-parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--appH')))>1)fitApp()});
 function updateGauge(v){
   const f=$('#gfill');if(f)f.style.width=v+'%';
   const s=D.serving;if(!s)return;
@@ -1469,7 +1483,7 @@ function menuBoard(sh='sang'){
   pendingShift=sh;
   if(!menuOK(S.menu)){S.menu=makeMenu();save()}
   const items=S.menu[sh].map(d=>`<li>${timg(d,'bimg')}<span>${DISHES[d].n}</span><span class="dots"></span><span>${DISHES[d].p}k</span></li>`).join('');
-  ov(`<div class="card" style="padding:14px"><div class="board"><h2>Thực đơn ${sh==='sang'?'ca sáng':'ca chiều'}</h2><div class="d">Ngày ${S.day} · ${sh==='sang'?'10:00 – 13:00':'17:00 – 20:00'} · cơm trắng 10k/suất</div><ul>${items}</ul>
+  ov(`<div class="card pad14" style="padding:14px"><div class="board"><h2>Thực đơn ${sh==='sang'?'ca sáng':'ca chiều'}</h2><div class="d">Ngày ${S.day} · ${sh==='sang'?'10:00 – 13:00':'17:00 – 20:00'} · cơm trắng 10k/suất</div><ul>${items}</ul>
   <div class="fine">Giá trên là suất vừa · ít rẻ hơn, nhiều đắt hơn · mang về +2k hộp</div></div>
   ${S.day===1&&sh==='sang'?`<p class="sub">Mỗi ngày có 2 ca: sáng 10:00–13:00 và chiều 17:00–20:00, mỗi ca một thực đơn khác nhau, khoảng 10 khách. Mỗi ca chơi chừng 2 phút.</p>`:''}
   <div class="actions"><button class="btn ghost" data-o="mhome" ${sh==='chieu'?'data-lose="1"':''}>🏠</button>${TEST&&sh==='sang'?'<button class="btn ghost" data-o="tshop">🧪 Sửa sang quán</button>':''}<span class="grow"></span><button class="btn primary" data-o="open">${sh==='sang'?'Mở hàng ca sáng!':'Mở hàng ca chiều!'}</button></div></div>`);
