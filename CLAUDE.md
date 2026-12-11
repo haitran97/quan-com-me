@@ -1,6 +1,7 @@
 # Ghi chú cho Claude khi làm việc với repo này
 
-- Repo này là **nguồn chính** của game. Sửa `public/index.html`, commit lên `main`; Netlify tự triển khai tới https://comnhaminh.netlify.app.
+- Repo này là **nguồn chính** của game. Sửa `public/index.html`; Netlify tự triển khai nhánh `main` tới https://comnhaminh.netlify.app.
+- **Tiết kiệm credit Netlify** (gói Free 300 credit/tháng, mỗi lần đăng lên `main` tốn 15): làm việc trên nhánh `dev`, đẩy `dev` lên GitHub (không tốn credit), cập nhật bản Claude artifact để người dùng chơi thử. Chỉ gộp `dev` vào `main` khi người dùng bảo "đưa lên web", gộp nhiều thay đổi một lần.
 - Trả lời người dùng bằng tiếng Việt. Người dùng không phải lập trình viên: giải thích ngắn, không thuật ngữ.
 - Không commit `public/config.js` (được tạo lúc build). Không bao giờ đưa khoá Supabase service_role/secret vào repo.
 - Phần lưu mây (đối tượng `CLOUD` trong index.html) tự tắt khi không có `window.QCM_CONFIG` hợp lệ. Giữ nguyên hành vi đó để game vẫn chạy được offline và trên Claude artifact.

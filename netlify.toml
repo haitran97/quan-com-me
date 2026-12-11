@@ -2,6 +2,9 @@
 [build]
   publish = "public"
   command = "sh scripts/make-config.sh"
+  # Bỏ qua (không tốn credit) nếu commit mới không đổi gì trong game: public/, scripts/, netlify.toml.
+  # Bấm "Trigger deploy" bằng tay vẫn luôn chạy.
+  ignore = "[ \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" ] && git diff --quiet \"$CACHED_COMMIT_REF\" \"$COMMIT_REF\" -- public/ scripts/ netlify.toml"
 
 # Ảnh ít đổi: cho trình duyệt nhớ lâu. Trang chính và config luôn lấy bản mới.
 [[headers]]
