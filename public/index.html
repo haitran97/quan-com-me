@@ -1371,9 +1371,18 @@ $('#stage').addEventListener('click',e=>{
   else if(a==='paydone'&&D.paying){payCustomer(D.paying,D.given.reduce((x,y)=>x+y,0),false)}
 });
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&D)go(b.dataset.go)});
+/* Đổi món đang xúc mà KHÔNG vẽ lại khay: nếu khay dưới ngón tay bị thay mới,
+   điện thoại (nhất là iPhone) không báo lúc nhấc tay, thước sẽ chạy mãi. */
+function switchDish(k){
+  const tmp=document.createElement('div');tmp.innerHTML=kitchenAct();
+  let ok=true;
+  for(const sel of ['.kgauge','.holdhint']){const n=tmp.querySelector(sel),o=document.querySelector('#kitchenAct '+sel);if(n&&o)o.replaceWith(n);else if(n||o)ok=false}
+  if(!ok){renderPanel();return}
+  document.querySelectorAll('#kitchenAct .ktray').forEach(t=>{const on=t.dataset.k===k;t.classList.toggle('on',on);t.setAttribute('aria-pressed',on)});
+}
 function holdStart(k){
   const s=D&&D.serving;if(!s||s.step!=='build'||hold||D.paused||curScreen!=='kitchen')return;
-  if(k&&k!==s.active){s.active=k;renderPanel()}
+  if(k&&k!==s.active){s.active=k;switchDish(k)}
   if(S.aunt&&s.active==='rice'){toast('Dì đã xới cơm rồi, Mẹ xúc thức ăn thôi.');return}
   if(s.sc[s.active]!=null){toast('Món này múc rồi, mỗi món chỉ được múc một lần.');SND.play('wrong');return}
   hold={v:0,t0:performance.now()};SND.scoopStart();
@@ -1393,7 +1402,10 @@ function holdEnd(){
     s.last={k:s.active,cls:sc===100?'good':sc>=75?'ok':'bad',txt:sc===100?'Chuẩn từng thìa! 🤩':sc>=75?'Khéo đấy 👍':d==='less'?'Trượt rồi, hơi ít! 😬':'Trượt rồi, nhiều quá! 😬'};SND.play(sc===100?'good':sc>=75?'ok':'bad')}
   renderPanel();
 }
-$('#stage').addEventListener('pointerdown',e=>{const t=e.target.closest('.ktray[data-k]');if(t){e.preventDefault();holdStart(t.dataset.k)}});
+$('#stage').addEventListener('pointerdown',e=>{const t=e.target.closest('.ktray[data-k]');if(t){e.preventDefault();
+  // dự phòng: nghe sự kiện nhấc tay ngay trên khay, phòng khi nó không lan ra ngoài
+  t.addEventListener('pointerup',holdEnd,{once:true});t.addEventListener('touchend',holdEnd,{once:true});
+  holdStart(t.dataset.k)}});
 $('#stage').addEventListener('contextmenu',e=>{if(e.target.closest('.ktray'))e.preventDefault()});
 window.addEventListener('pointerup',holdEnd);
 window.addEventListener('pointercancel',()=>{if(!hold)return;hold=null;SND.scoopStop();renderPanel()}); // vuốt cuộn = huỷ lượt xúc
