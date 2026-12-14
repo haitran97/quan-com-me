@@ -630,6 +630,15 @@ svg.can.mini{width:14px;height:22px;display:inline-block;vertical-align:middle;f
 @media (prefers-reduced-motion:reduce){.d-den,.d-quat .spin,.d-meo .paw,.d-tivi .tvscr{animation:none}}
 .item .t small .eff{display:block;color:#7a4b00;font-weight:700;margin-top:2px}
 .stat.sm span{font-size:12.5px;color:var(--muted);padding-left:6px}.stat.sm b{font-size:13px}
+/* Bàn ăn gọn: 3 bàn/hàng, kích thước theo --tw để vừa khung */
+.s-dining{overflow:hidden}
+.s-dining .scn{min-height:0;height:100%}
+.s-dining .tables{flex:1 1 auto;margin-top:0;display:grid;grid-template-columns:repeat(3,var(--tw,110px));justify-content:center;align-content:end;row-gap:calc(var(--tw,110px)*.4);column-gap:10px;padding:calc(var(--tw,110px)*.45) 14px 14px}
+.s-dining .tbl{width:var(--tw,110px)}
+.s-dining .tbl .eater img{height:calc(var(--tw,110px)*.6)}
+.s-dining .tbl .tno{min-width:18px;height:18px;font-size:10.5px;border-radius:9px}
+.s-dining .tbl.dirty .tcall{font-size:11.5px;padding:3px 8px;top:-12%}
+.s-dining .tbl .react{font-size:15px}
 </style>
 
 </head>
@@ -1318,6 +1327,20 @@ function renderScene(){
     <div class="dhead"><span class="qlabel">${S.staff.cleaner?CI('don','tiny')+' Nhân viên đang dọn bàn':dirty?`${dirty} bàn bẩn · bấm để dọn và rửa bát`:'Bàn sạch sẽ'}</span><span class="qlabel">🍽️ ${D.clean}/${S.plates} đĩa sạch</span></div>
     <div class="tables">${tables}</div>
     ${D.waitSeat.length?`<div class="qline"><span class="qlabel">Đang đứng chờ bàn</span><div class="qrow">${D.waitSeat.map(c=>custHTML(c)).join('')}</div></div>`:''}`;
+  fitTables();
+}
+/* Bàn ăn: 3 bàn một hàng, thu nhỏ để tất cả bàn vừa khung, không phải cuộn */
+function fitTables(){
+  const scn=$('#diningScene'),g=scn&&scn.querySelector('.tables');if(!g)return;
+  const n=g.children.length,cols=3,rows=Math.ceil(n/cols);
+  const H=scn.clientHeight,W=g.clientWidth;if(!H||!W)return;
+  const other=[...scn.children].filter(e=>e!==g).reduce((t,e)=>t+e.offsetHeight,0);
+  const avail=H-other-12; // trừ phần chữ trên cùng và hàng chờ bàn
+  const gapX=10,colW=(W-28-gapX*(cols-1))/cols;
+  // mỗi hàng cần: cao bàn + chỗ cho đầu khách / nhãn "dọn" ≈ 0,55 cao bàn + khe 6px
+  const hByRow=(avail-14)/rows/1.55-4;
+  const tw=Math.max(70,Math.min(colW,hByRow*200/150,170));
+  g.style.setProperty('--tw',tw.toFixed(1)+'px');
 }
 /* Đồ trang trí đã mua hiện trong quán.
    Toạ độ tính theo ảnh nền bg_inside (720×1290): gắn đúng chỗ trên trần, tường, sàn
@@ -1463,7 +1486,7 @@ function fitTrays(){
   el.style.gridTemplateColumns=`repeat(${best.cols},minmax(0,1fr))`;
   el.style.setProperty('--ti',Math.max(34,Math.min(120,Math.floor(best.size)))+'px');
 }
-function fitApp(){document.documentElement.style.setProperty('--appH',window.innerHeight+'px');if(D){fitTrays();sceneDirty=true}}
+function fitApp(){document.documentElement.style.setProperty('--appH',window.innerHeight+'px');if(D){fitTrays();fitTables();sceneDirty=true}}
 fitApp();window.addEventListener('resize',fitApp);window.addEventListener('orientationchange',()=>setTimeout(fitApp,300));
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(Math.abs(innerHeight-parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--appH')))>1)fitApp()});
 function updateGauge(v){
