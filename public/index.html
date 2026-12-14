@@ -618,6 +618,7 @@ svg.can.mini{width:14px;height:22px;display:inline-block;vertical-align:middle;f
 .dlay .dimg{position:absolute}
 .dlay .dk{position:absolute;height:auto;filter:drop-shadow(0 3px 3px rgba(40,25,10,.25))}
 .screen .scn>.dmeo{position:absolute;inset:0;pointer-events:none;z-index:1}
+.screen .scn>.dmeo.top{z-index:3}
 .dmeo .dk{position:absolute;height:auto;filter:drop-shadow(0 3px 3px rgba(40,25,10,.25))}
 .d-den{transform-origin:50% 0;animation:sway 3.2s ease-in-out infinite}
 .d-quat .spin{transform-box:fill-box;transform-origin:50% 50%;animation:fanspin .35s linear infinite}
@@ -1305,12 +1306,12 @@ function renderScene(){
       <div class="woodbar"></div></div>`;
   // --- Thu ngân
   if(S.staff.cashier){
-    $('#cashScene').innerHTML=`<div class="qline"><span class="qlabel">Chờ trả tiền · ${D.payQ.length}</span><div class="qrow">${D.payQ.map(c=>custHTML(c)).join('')||'<span class="empty">Chưa có ai</span>'}</div></div>
+    $('#cashScene').innerHTML=`${decorLayer('cash')}<div class="qline"><span class="qlabel">Chờ trả tiền · ${D.payQ.length}</span><div class="qrow">${D.payQ.map(c=>custHTML(c)).join('')||'<span class="empty">Chưa có ai</span>'}</div></div>
     <div class="stg staffed">${CI('thungan','staff')}<div class="speech"><b>Thu ngân</b>Để em lo thu tiền, Mẹ cứ múc cơm nhé!</div><div class="woodbar till"></div></div>`;
   } else {
     const p=D.paying&&D.payQ.includes(D.paying)?D.paying:null;
     const others=D.payQ.filter(c=>c!==p);
-    $('#cashScene').innerHTML=`<div class="qline"><span class="qlabel">Chờ trả tiền · ${others.length}</span><div class="qrow">${others.map(c=>custHTML(c,'tap')).join('')||'<span class="empty">Không còn ai chờ</span>'}</div></div>
+    $('#cashScene').innerHTML=`${decorLayer('cash')}<div class="qline"><span class="qlabel">Chờ trả tiền · ${others.length}</span><div class="qrow">${others.map(c=>custHTML(c,'tap')).join('')||'<span class="empty">Không còn ai chờ</span>'}</div></div>
     <div class="stg">${p?bigCust(p,`“Tính tiền cho ${p.ty.say} với.”`):`<div class="nobody">Chưa có khách trả tiền</div>`}<div class="woodbar till"></div></div>`;
   }
   // --- Bàn ăn
@@ -1351,6 +1352,8 @@ const DIMG={ // x, y (góc trên trái), w (rộng) theo pixel ảnh nền
 const DSYM={lich:'dLich',cay:'dCay',den:'dDen',tranh:'dTranh',quat:'dQuat',meo:'dMeo',tuda:'dTuda',tivi:'dTivi'};
 const dsvg=(id,style)=>`<svg class="dk d-${id}" style="${style}" viewBox="${document.getElementById(DSYM[id])?.getAttribute('viewBox')||'0 0 60 60'}"><use href="#${DSYM[id]}"/></svg>`;
 function decorLayer(where){
+  if(where==='cash') // mèo thần tài ngồi trên quầy thu ngân, cạnh tiền
+    return S.decor.includes('meo')?`<div class="dmeo top" aria-hidden="true">${dsvg('meo','right:78px;bottom:6px;width:44px')}</div>`:'';
   const sc=document.querySelector(where==='counter'?'.s-counter':'.s-dining');if(!sc||!S.decor.length)return '';
   const W=sc.clientWidth,H=sc.clientHeight;if(!W||!H)return '';
   const k=Math.max(W/720,H/1290),w=720*k,h=1290*k,left=(W-w)/2,top=where==='counter'?0:(H-h)*.85;
@@ -1361,9 +1364,7 @@ function decorLayer(where){
     const p=DIMG[id];if(!p)continue;
     (Array.isArray(p[0])?p:[p]).forEach(q=>items+=dsvg(id,pct(q)));
   }
-  // mèo thần tài ngồi trên quầy (quầy vẽ riêng ở đáy cảnh)
-  const meo=where==='counter'&&S.decor.includes('meo')?dsvg('meo','right:5%;bottom:52px;width:48px'):'';
-  return `<div class="dlay dl-${where}" aria-hidden="true"><div class="dimg" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px">${items}</div></div>${meo?`<div class="dmeo" aria-hidden="true">${meo}</div>`:''}`;
+  return `<div class="dlay dl-${where}" aria-hidden="true"><div class="dimg" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px">${items}</div></div>`;
 }
 function live(){
   document.querySelectorAll('[data-cid]').forEach(el=>{
