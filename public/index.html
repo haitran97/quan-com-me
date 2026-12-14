@@ -611,6 +611,23 @@ svg.can.mini{width:14px;height:22px;display:inline-block;vertical-align:middle;f
 .kgauge .gfill::after{content:"";position:absolute;right:-3px;top:-4px;bottom:-4px;width:6px;border-radius:3px;background:#c4161c;box-shadow:0 0 0 2px #fff,0 0 8px rgba(196,22,28,.6)}
 .kgauge .gfill[style*="width:0%"]::after,.kgauge .gfill[style*="width: 0%"]::after{display:none}
 .kgauge .gauge{overflow:visible}
+/* Đồ trang trí trong quán */
+.dlay{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.screen .scn>*:not(.dlay){position:relative;z-index:1}
+.screen .scn>.stg>.woodbar{z-index:2}
+.dlay .dk{position:absolute;height:auto;filter:drop-shadow(0 3px 3px rgba(40,25,10,.25))}
+.dl-counter .d-tuda,.dl-counter .d-meo,.dl-counter .d-cay{z-index:1}
+.d-den{transform-origin:50% 0;animation:sway 3.2s ease-in-out infinite}
+.d-quat .spin{transform-box:fill-box;transform-origin:50% 50%;animation:fanspin .35s linear infinite}
+.d-meo .paw{transform-box:fill-box;transform-origin:20% 95%;animation:wave 1.1s ease-in-out infinite}
+.d-tivi .tvscr{animation:tvflick 4s steps(1) infinite}
+@keyframes sway{0%,100%{rotate:-4deg}50%{rotate:4deg}}
+@keyframes fanspin{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+@keyframes wave{0%,100%{rotate:0deg}50%{rotate:-22deg}}
+@keyframes tvflick{0%{fill:#3aa0d8}35%{fill:#e9864a}70%{fill:#7a5cc9}}
+@media (prefers-reduced-motion:reduce){.d-den,.d-quat .spin,.d-meo .paw,.d-tivi .tvscr{animation:none}}
+.item .t small .eff{display:block;color:#7a4b00;font-weight:700;margin-top:2px}
+.stat.sm span{font-size:12.5px;color:var(--muted);padding-left:6px}.stat.sm b{font-size:13px}
 </style>
 
 </head>
@@ -623,6 +640,83 @@ svg.can.mini{width:14px;height:22px;display:inline-block;vertical-align:middle;f
   <radialGradient id="gPlate" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#f3f5f6"/><stop offset="1" stop-color="#d7dde1"/></radialGradient>
  </defs>
  <!-- 2 lưng ghế phía sau bàn -->
+ <!-- Đồ trang trí (vẽ tay bằng SVG, nét viền nâu như bàn ghế) -->
+ <symbol id="dLich" viewBox="0 0 60 72">
+  <line x1="30" y1="2" x2="30" y2="10" stroke="#3b2a1e" stroke-width="2.5"/><circle cx="30" cy="3" r="2.5" fill="#3b2a1e"/>
+  <rect x="5" y="9" width="50" height="60" rx="5" fill="#fffdf6" stroke="#3b2a1e" stroke-width="3"/>
+  <path d="M5 14a5 5 0 0 1 5-5h40a5 5 0 0 1 5 5v10H5z" fill="#d7262e" stroke="#3b2a1e" stroke-width="3"/>
+  <text x="30" y="21" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="8.5" fill="#ffe066">THÁNG 12</text>
+  <text x="30" y="55" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="27" fill="#3b2a1e">17</text>
+  <rect x="13" y="59" width="34" height="3" rx="1.5" fill="#e3d6bd"/>
+ </symbol>
+ <symbol id="dCay" viewBox="0 0 64 80">
+  <path d="M32 50C30 36 22 26 8 22c6 12 12 22 24 28z" fill="#4e9a3c" stroke="#3b2a1e" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M32 50C34 34 44 22 58 18c-5 14-12 25-26 32z" fill="#5fb04a" stroke="#3b2a1e" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M32 50C28 34 31 16 38 4c4 16 2 32-6 46z" fill="#6cc055" stroke="#3b2a1e" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M32 50c-6-8-16-10-26-6 8 6 16 8 26 6z" fill="#3f8a33" stroke="#3b2a1e" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M14 50h36l-5 27H19z" fill="#d9773f" stroke="#3b2a1e" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="11" y="46" width="42" height="9" rx="3" fill="#e88a4f" stroke="#3b2a1e" stroke-width="3"/>
+ </symbol>
+ <symbol id="dDen" viewBox="0 0 50 96">
+  <line x1="25" y1="0" x2="25" y2="20" stroke="#3b2a1e" stroke-width="2.5"/>
+  <rect x="15" y="18" width="20" height="8" rx="2" fill="#f2b632" stroke="#3b2a1e" stroke-width="2.5"/>
+  <ellipse cx="25" cy="46" rx="22" ry="21" fill="#e0262e" stroke="#3b2a1e" stroke-width="3"/>
+  <path d="M25 25c-9 6-9 36 0 42M25 25c9 6 9 36 0 42M10 33c-4 8-4 18 0 26M40 33c4 8 4 18 0 26" fill="none" stroke="#9e1218" stroke-width="2"/>
+  <ellipse cx="18" cy="38" rx="4" ry="7" fill="#ff8f86" opacity=".7"/>
+  <rect x="15" y="65" width="20" height="7" rx="2" fill="#f2b632" stroke="#3b2a1e" stroke-width="2.5"/>
+  <path d="M21 72l-2 20M25 72v22M29 72l2 20" stroke="#f2b632" stroke-width="2.6" stroke-linecap="round"/>
+ </symbol>
+ <symbol id="dTranh" viewBox="0 0 84 64">
+  <line x1="42" y1="1" x2="14" y2="12" stroke="#3b2a1e" stroke-width="2"/><line x1="42" y1="1" x2="70" y2="12" stroke="#3b2a1e" stroke-width="2"/>
+  <rect x="4" y="10" width="76" height="52" rx="3" fill="#a8672e" stroke="#3b2a1e" stroke-width="3"/>
+  <rect x="11" y="17" width="62" height="38" fill="#bfe3f2" stroke="#3b2a1e" stroke-width="2"/>
+  <circle cx="58" cy="27" r="5" fill="#ffd43b"/>
+  <path d="M11 47l15-17 11 11 9-8 27 22v0H11z" fill="#5fae6b" stroke="#3b2a1e" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M11 55c14-6 34-6 62 0z" fill="#4a90c2"/>
+ </symbol>
+ <symbol id="dQuat" viewBox="0 0 140 46">
+  <rect x="66" y="0" width="8" height="16" fill="#8a8f94" stroke="#3b2a1e" stroke-width="2.5"/>
+  <g class="spin"><path d="M70 22C46 16 14 18 4 24c12 4 44 4 66-2zM70 22c24-6 56-4 66 2-12 4-44 4-66-2z" fill="#b5835a" stroke="#3b2a1e" stroke-width="2.5" stroke-linejoin="round"/></g>
+  <path d="M56 18h28l-4 12H60z" fill="#d9dde0" stroke="#3b2a1e" stroke-width="2.5" stroke-linejoin="round"/>
+  <ellipse cx="70" cy="34" rx="7" ry="5" fill="#fff6c9" stroke="#3b2a1e" stroke-width="2.5"/>
+ </symbol>
+ <symbol id="dMeo" viewBox="0 0 70 84">
+  <g class="paw"><path d="M50 40c2-10 4-22 10-26 6 2 6 10 2 16l-6 12z" fill="#fffaf2" stroke="#3b2a1e" stroke-width="2.6" stroke-linejoin="round"/><path d="M56 16l3 4M60 15l1 5" stroke="#e8a0a8" stroke-width="2" stroke-linecap="round"/></g>
+  <path d="M10 82c-2-20 2-34 10-40h30c8 6 12 20 10 40z" fill="#fffaf2" stroke="#3b2a1e" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="35" cy="30" r="21" fill="#fffaf2" stroke="#3b2a1e" stroke-width="3"/>
+  <path d="M17 20l-2-16 14 9M53 20l2-16-14 9" fill="#fffaf2" stroke="#3b2a1e" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M18 10l6 5M52 10l-6 5" stroke="#f0a7b0" stroke-width="3" stroke-linecap="round"/>
+  <path d="M25 28q3-4 6 0M39 28q3-4 6 0" fill="none" stroke="#3b2a1e" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M33 34h4l-2 2z" fill="#e8707e"/><path d="M30 37q5 4 10 0" fill="none" stroke="#3b2a1e" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="22" cy="35" rx="3.5" ry="2.2" fill="#ffb3bd"/><ellipse cx="48" cy="35" rx="3.5" ry="2.2" fill="#ffb3bd"/>
+  <path d="M16 47q19 8 38 0" fill="none" stroke="#d7262e" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="35" cy="54" r="5" fill="#ffd43b" stroke="#3b2a1e" stroke-width="2.2"/>
+  <ellipse cx="25" cy="68" rx="10" ry="8" fill="#f2b632" stroke="#3b2a1e" stroke-width="2.5"/><text x="25" y="72" text-anchor="middle" font-family="Arial" font-weight="900" font-size="10" fill="#8a5a00">福</text>
+ </symbol>
+ <symbol id="dTuda" viewBox="0 0 70 140">
+  <rect x="3" y="3" width="64" height="134" rx="7" fill="#2f6fb3" stroke="#3b2a1e" stroke-width="3"/>
+  <rect x="3" y="3" width="64" height="18" rx="7" fill="#e0262e" stroke="#3b2a1e" stroke-width="3"/>
+  <text x="35" y="16.5" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="10" fill="#fff">NƯỚC MÁT</text>
+  <rect x="9" y="26" width="52" height="96" rx="3" fill="#d7f0fb" stroke="#3b2a1e" stroke-width="2.5"/>
+  <g stroke="#3b2a1e" stroke-width="1.6">
+   <rect x="13" y="31" width="9" height="16" rx="2" fill="#c8102e"/><rect x="25" y="31" width="9" height="16" rx="2" fill="#f28c28"/><rect x="37" y="31" width="9" height="16" rx="2" fill="#3c9d4f"/><rect x="49" y="31" width="8" height="16" rx="2" fill="#f4c20d"/>
+   <rect x="13" y="55" width="9" height="16" rx="2" fill="#1f5fae"/><rect x="25" y="55" width="9" height="16" rx="2" fill="#c8102e"/><rect x="37" y="55" width="9" height="16" rx="2" fill="#9ccc3c"/><rect x="49" y="55" width="8" height="16" rx="2" fill="#f28c28"/>
+   <rect x="13" y="79" width="9" height="16" rx="2" fill="#e6f4ff"/><rect x="25" y="79" width="9" height="16" rx="2" fill="#e6f4ff"/><rect x="37" y="79" width="9" height="16" rx="2" fill="#3c9d4f"/><rect x="49" y="79" width="8" height="16" rx="2" fill="#c8102e"/>
+  </g>
+  <path d="M9 50h52M9 74h52M9 98h52" stroke="#9cc3d8" stroke-width="2"/>
+  <path d="M15 104l14-60M24 112l10-40" stroke="#fff" stroke-width="3" opacity=".55" stroke-linecap="round"/>
+  <rect x="56" y="58" width="4" height="28" rx="2" fill="#cfd6dc" stroke="#3b2a1e" stroke-width="1.5"/>
+  <rect x="9" y="125" width="52" height="7" rx="2" fill="#1f4f86"/>
+ </symbol>
+ <symbol id="dTivi" viewBox="0 0 100 78">
+  <path d="M44 66h12l4 10H40z" fill="#5b5f63" stroke="#3b2a1e" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="3" y="3" width="94" height="64" rx="6" fill="#2b2f33" stroke="#3b2a1e" stroke-width="3"/>
+  <rect x="9" y="9" width="82" height="52" rx="3" class="tvscr" fill="#3aa0d8"/>
+  <path d="M9 50c18-10 30-4 44-12s26-6 38 0v23H9z" fill="#4cb35a" opacity=".9"/>
+  <circle cx="72" cy="22" r="7" fill="#ffd43b"/>
+  <path d="M20 24c4-4 10-4 14 0M44 18c3-3 8-3 11 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="88" cy="63" r="1.8" fill="#e0262e"/>
+ </symbol>
  <symbol id="tblBack" viewBox="0 0 200 150">
   <g stroke="#2b2420" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
    <path d="M42 70V22M86 70V22M114 70V22M158 70V22" fill="none"/>
@@ -1194,7 +1288,7 @@ function renderScene(){
   const s=D.serving,cur=s&&s.c;
   // --- Tiếp khách
   const waiting=D.queue.filter(c=>c!==cur);
-  $('#counterScene').innerHTML=`
+  $('#counterScene').innerHTML=`${decorLayer('counter')}
     <div class="qline"><span class="qlabel">Hàng chờ · ${waiting.length}${waiting.length&&(!s||s.step==='container')?' · 👆 chạm để chọn khách':''}</span><div class="qrow">${waiting.map(c=>custHTML(c,!s||s.step==='container'?'pickable':'')).join('')||'<span class="empty">Chưa có ai xếp hàng</span>'}</div></div>
     <div class="stg">${cur?bigCust(cur,s.step==='container'?`“${esc(cur.speech)}”`:(s.step==='pack'?'Gói giúp nhé!':'Nhiều thức ăn vào nha!')):`<div class="nobody">${D.t>=D.len?'Hết giờ bán · phục vụ nốt khách còn lại':'Đang chờ khách…'}</div>`}
       <div class="woodbar"></div></div>`;
@@ -1218,10 +1312,21 @@ function renderScene(){
     return `<div class="tbl free" aria-label="Bàn ${i+1} trống"><span class="tl tb">${U('tblBack')}</span><span class="tl tf">${U('tblFront')}</span><span class="tl ti">${U('tblItems')}</span>${no}</div>`;
   }).join('');
   const dirty=D.tables.filter(t=>t.st==='dirty').length;
-  $('#diningScene').innerHTML=`
+  $('#diningScene').innerHTML=`${decorLayer('dining')}
     <div class="dhead"><span class="qlabel">${S.staff.cleaner?CI('don','tiny')+' Nhân viên đang dọn bàn':dirty?`${dirty} bàn bẩn · bấm để dọn và rửa bát`:'Bàn sạch sẽ'}</span><span class="qlabel">🍽️ ${D.clean}/${S.plates} đĩa sạch</span></div>
     <div class="tables">${tables}</div>
     ${D.waitSeat.length?`<div class="qline"><span class="qlabel">Đang đứng chờ bàn</span><div class="qrow">${D.waitSeat.map(c=>custHTML(c)).join('')}</div></div>`:''}`;
+}
+/* Đồ trang trí đã mua hiện trong quán */
+const DPOS={
+  counter:{den:'left:3%;top:0;width:40px',quat:'left:50%;top:0;width:120px;margin-left:-60px',tivi:'right:2%;top:7%;width:78px',lich:'left:2%;top:46%;width:40px',tranh:'right:24%;top:12%;width:62px',
+           meo:'right:17%;bottom:52px;width:48px',cay:'right:32%;bottom:52px;width:42px',tuda:'right:-4px;bottom:50px;width:58px'},
+  dining:{den:'left:2%;top:0;width:34px',quat:'left:50%;top:0;width:110px;margin-left:-55px',tivi:'right:2%;top:2px;width:62px',lich:'left:16%;top:6px;width:30px',tranh:'right:20%;top:2px;width:52px',
+          cay:'left:1%;bottom:2px;width:46px',tuda:'right:0;bottom:0;width:52px',meo:'right:2%;bottom:86px;width:0'}};
+const DSYM={lich:'dLich',cay:'dCay',den:'dDen',tranh:'dTranh',quat:'dQuat',meo:'dMeo',tuda:'dTuda',tivi:'dTivi'};
+function decorLayer(where){
+  const P=DPOS[where];
+  return `<div class="dlay dl-${where}" aria-hidden="true">${S.decor.filter(id=>P[id]&&!/width:0/.test(P[id])).map(id=>`<svg class="dk d-${id}" style="${P[id]}" viewBox="${document.getElementById(DSYM[id])?.getAttribute('viewBox')||'0 0 60 60'}"><use href="#${DSYM[id]}"/></svg>`).join('')}</div>`;
 }
 function live(){
   document.querySelectorAll('[data-cid]').forEach(el=>{
@@ -1599,6 +1704,8 @@ function endDay(){
   <div class="stat"><span>Sao trung bình</span><b>${D.stars.length?avgSt.toFixed(1):'–'} ★</b></div>
   ${D.rates&&D.rates.length?`<div class="stat"><span>Chính xác · Tốc độ · Chờ (TB)</span><b>${Math.round(avg(D.rates.map(r=>r.acc)))}% · ${Math.round(avg(D.rates.map(r=>r.speed)))}% · ${Math.round(avg(D.rates.map(r=>r.wait)))}%</b></div>`:''}
   <div class="stat"><span>Uy tín quán</span><b class="${S.rep>=old?'pos':'neg'}">${old.toFixed(1)} → ${S.rep.toFixed(1)}</b></div>
+  ${decorRep()>0?`<div class="stat sm"><span>↳ nhờ đồ trang trí (${S.decor.length} món)</span><b class="pos">+${decorRep().toFixed(2).replace('.',',')} ⭐</b></div>`:`<div class="stat sm"><span>↳ mua đồ trang trí để tăng uy tín mỗi ngày</span><b>–</b></div>`}
+  ${D.lost?`<div class="stat sm"><span>↳ ${D.lost} khách bỏ về</span><b class="neg">−${(D.lost*.04).toFixed(2).replace('.',',')} ⭐</b></div>`:''}
   ${revs?`<div class="revs">${revs}</div>`:''}
   ${!S.aunt?`<div class="goal">🧑‍🍳 Dì sẽ đến phụ khi quán phục vụ đủ ${AUNT_GOAL.served} khách và uy tín từ ${AUNT_GOAL.rep} ★ (đã phục vụ ${S.served}).</div>`:''}
   <div class="actions"><button class="btn ghost" data-o="quit">🏠 Lưu và nghỉ</button><span class="grow"></span><button class="btn primary" data-o="shop">Sửa sang quán ➜</button></div></div>`;
@@ -1614,7 +1721,7 @@ function shopItems(){
     {id:'table',n:'Kê thêm bàn ghế',e:'🪑',c:120,d:`Đang có ${S.tables}/9 bàn`,ok:()=>S.tables<9,buy(){S.tables++}},
     {id:'cleaner',staff:true,n:'Nhân viên dọn dẹp',e:CI('don'),c:0,d:`Tự dọn bàn, rửa bát · trả lương ${WAGES.cleaner}k mỗi ngày`,lock:S.day<2?'Mở sau ngày 2':null,ok:()=>!S.staff.cleaner&&S.day>=2,buy(){S.staff.cleaner=true},done:S.staff.cleaner},
     {id:'cashier',staff:true,n:'Thu ngân',e:CI('thungan'),c:0,d:`Tự thu tiền, thối tiền · trả lương ${WAGES.cashier}k mỗi ngày`,lock:S.day<4?'Mở sau ngày 4':null,ok:()=>!S.staff.cashier&&S.day>=4,buy(){S.staff.cashier=true},done:S.staff.cashier},
-    ...DECOR.map(x=>({id:'d_'+x.id,did:x.id,n:x.n,e:x.e,c:x.c,d:x.d,deco:true,ok:()=>!S.decor.includes(x.id),buy(){S.decor.push(x.id)},done:S.decor.includes(x.id)})),
+    ...DECOR.map(x=>({id:'d_'+x.id,did:x.id,n:x.n,e:x.e,c:x.c,d:`${x.d}<span class="eff">⭐ +${String(x.rep).replace('.',',')} uy tín/ngày${x.pat?` · ⏳ khách chờ thêm ${x.pat} giây`:''}</span>`,deco:true,ok:()=>!S.decor.includes(x.id),buy(){S.decor.push(x.id)},done:S.decor.includes(x.id)})),
   ];
 }
 let shopFrom='day';
