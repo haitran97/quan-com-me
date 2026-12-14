@@ -444,6 +444,12 @@ img.mini{width:28px;height:23px}
 .s-kitchen .ktrays{overflow:hidden;min-height:0;grid-auto-rows:minmax(0,1fr);align-content:stretch}
 .s-kitchen .ktray{touch-action:none;justify-content:center;padding:2px}
 .s-kitchen .ktray img{width:var(--ti,72px);height:var(--ti,72px);max-width:100%}
+.kgauge{flex-shrink:0;margin-top:6px;background:var(--paper);border-radius:14px;padding:6px 10px 4px;box-shadow:0 3px 10px rgba(40,25,10,.14)}
+.kgauge .now{font-size:13px;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kgauge .now b{font-size:14px}
+.kgauge .gauge{height:30px;border-radius:10px}
+.kgauge .gz{font-size:10.5px;padding-bottom:1px}
+.kgauge .fb{min-height:17px;margin-top:3px;font-size:13px;line-height:1.3}
+.kbuild .scoop{display:flex;flex-direction:column;justify-content:center;gap:8px}.kbuild .scoop .holdhint{margin-top:0}.kbuild .scoop .actions{margin-top:0;justify-content:flex-end}
 .s-kitchen .ktray .potart{width:calc(var(--ti,72px)*.72);height:calc(var(--ti,72px)*.6);margin:calc(var(--ti,72px)*.16) 0 4px}
 /* thu ngân: số cần thối + gợi ý */
 .change{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
@@ -559,6 +565,9 @@ svg.can.mini{width:14px;height:22px;display:inline-block;vertical-align:middle;f
 .fdoor{position:absolute;inset:34px 0 0 0;background:linear-gradient(115deg,rgba(255,255,255,.75),rgba(200,225,240,.35) 40%,rgba(255,255,255,.55));border-left:6px solid #9fb3c2;transform-origin:left center;animation:fdoor .45s ease-out forwards;pointer-events:none}
 @keyframes fdoor{to{transform:rotateY(-105deg);opacity:.15}}
 @media (prefers-reduced-motion:reduce){.fdoor{animation:none;display:none}.btn.fridgeb.call{animation:none}}
+/* Bếp trên màn hình thấp: khay món co lại để luôn thấy đĩa và nút Xong */
+@media (max-height:760px){.s-kitchen .ktrays{min-height:120px}.kbuild .scoop .actions .btn{padding-left:12px;padding-right:12px}}
+@media (max-height:640px){.s-kitchen .ktrays{min-height:96px}.kgauge{padding:4px 8px 2px;margin-top:4px}.kgauge .now{font-size:12px;margin-bottom:2px}.kgauge .gauge{height:26px}.kgauge .fb{min-height:15px;font-size:12px;margin-top:2px}.kbuild .vessel{width:70px;height:70px}.kbuild .build{grid-template-columns:70px minmax(0,1fr)}}
 </style>
 
 </head>
@@ -1230,15 +1239,14 @@ function kitchenAct(){
   const trayBtn=(k,art,n)=>{const v=s.sc[k];const want=k==='rice'||c.items.some(i=>i.d===k);
     return `<button class="ktray ${k===act?'on':''} ${want?'want':''}" data-k="${k}" aria-pressed="${k===act}" aria-label="Giữ để xúc ${esc(n)}">${art}<span class="ladle" aria-hidden="true">🥄</span><small>${n}</small>${v!=null?(()=>{const o=k==='rice'?{a:c.rice}:c.items.find(x=>x.d===k),hit=o&&scoopScore(v,o.a,(s.off&&s.off[k])||0)>=70;return `<span class="res ${hit?'':'miss'}">${hit?'✓':'✗'} ${LVN[v<34?'it':v<62?'vua':'nhieu']}</span>`})():''}</button>`};
   return `<div class="khead">${cook}${ticketHTML(c)}</div>
+  <div class="kgauge"><div class="now">Đang xúc: <b>${name}</b> ${ord?`· khách muốn <b>${LVN[ord.a]}</b>`:'<span class="warnline">· khách không gọi món này!</span>'}</div>
+    <div class="gauge">${zones}<div class="gfill" id="gfill" style="width:${cur||0}%"></div>${cur!=null?`<div class="gmark" style="left:${cur}%"></div>`:''}</div>
+    <div class="fb ${fb?fb.cls:''}" id="fb">${fb?fb.txt:''}</div></div>
   <div class="ktrays">${trayBtn('rice','<span class="potart" aria-hidden="true"><i></i></span>','Nồi cơm')}${D.menu.map(d=>trayBtn(d,timg(d),DISHES[d].n)).join('')}</div>
   <div class="kbuild">${tut('<b>Giữ ngón tay lên khay món</b> khách gọi để xúc. Thả tay khi vạch vào vùng xanh. <b>Mỗi món chỉ múc 1 lần</b>, múc nhanh và chuẩn để khách vui!')}
   <div class="build">${vesselHTML(s)}<div class="scoop">
-    <div class="now">Đang xúc: <b>${name}</b> ${ord?`· khách muốn <b>${LVN[ord.a]}</b>`:'<span class="warnline">· khách không gọi món này!</span>'}</div>
-    <div class="gauge">${zones}<div class="gfill" id="gfill" style="width:${cur||0}%"></div>${cur!=null?`<div class="gmark" style="left:${cur}%"></div>`:''}</div>
     <div class="holdhint">${auntRice?'🧑‍🍳 Dì đã xới cơm cho khách':cur!=null?'🔒 Đã múc món này, không múc lại được':'👆 Giữ ngón tay lên khay <b>'+esc(name)+'</b> để xúc'}</div>
-    <div class="fb ${fb?fb.cls:''}" id="fb">${fb?fb.txt:''}</div>
-  </div></div>
-  <div class="actions">${S.decor.includes('tuda')?`<button class="btn fridgeb ${c.drink&&!s.drink?'call':''}" data-a="fridge">🧊 ${s.drink?canSVG(s.drink,'mini')+' '+DRINKS[s.drink].n:'Mở tủ nước'}</button>`:''}<span class="grow"></span><button class="btn primary" data-a="done">${c.mode==='take'&&!S.aunt?'Đóng gói ➜':S.staff.cashier?'Xong, giao khách ➜':'Xong, thu tiền ➜'}</button></div></div>`;
+  <div class="actions">${S.decor.includes('tuda')?`<button class="btn fridgeb ${c.drink&&!s.drink?'call':''}" data-a="fridge">🧊 ${s.drink?canSVG(s.drink,'mini')+' '+DRINKS[s.drink].n:'Mở tủ nước'}</button>`:''}<span class="grow"></span><button class="btn primary" data-a="done">${c.mode==='take'&&!S.aunt?'Đóng gói ➜':S.staff.cashier?'Xong, giao khách ➜':'Xong, thu tiền ➜'}</button></div></div></div></div>`;
 }
 function cashAct(){
   if(S.staff.cashier) return `<div class="idle"><b>Thu ngân đang lo phần này</b>Mẹ cứ tập trung tiếp khách và múc cơm.</div>`;
