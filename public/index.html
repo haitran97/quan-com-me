@@ -948,11 +948,11 @@ function startDay(){
 }
 function startShift(sh){
   SND.unlock();SND.play('open');setTimeout(()=>SND.musicStart(),700);
-  // trung bình ~10 khách mỗi ca, tăng nhẹ theo ngày và uy tín
+  // nhịp khách (không giới hạn số khách mỗi ca): nhanh dần theo ngày và uy tín
   const target=Math.max(6,Math.min(13,Math.round((S.day===1?7:8+S.day*.4)+(S.rep-3.5)*2)));
   Object.assign(D,{shift:sh,t:0,len:SHIFT_LEN,menu:S.menu[sh],queue:[],serving:null,payQ:[],paying:null,given:[],
     tables:Array.from({length:S.tables},()=>({st:'free',c:null,t:0})),waitSeat:[],clean:S.plates,
-    target,spawned:0,interval:SHIFT_LEN*.85/target,nextSpawn:1.5,cleanerT:0,cashierT:0,endT:0,between:false,
+    target,spawned:0,interval:SHIFT_LEN*.85/target*.8,nextSpawn:1.5,cleanerT:0,cashierT:0,endT:0,between:false,
     shiftStart:{sales:D.sales,lost:D.lost,n:D.stars.length,stars:D.stars.length}});
   D.all=new Map();
   go('counter',true);sceneDirty=true;renderPanel();
@@ -1123,11 +1123,11 @@ function finalLeave(c,forceStars,forceIssue){
 /* ================== VÒNG LẶP ================== */
 function tick(dt){
   D.t+=dt;
-  if(D.spawned<D.target&&D.t>=D.nextSpawn&&D.t<D.len*.92){
+  if(D.t>=D.nextSpawn&&D.t<D.len*.92){
     // không cho khách dồn: đang có từ 3 người chờ (kể cả chờ trả tiền) thì hoãn khách mới
     const busyN=D.queue.length+(S.staff.cashier?0:D.payQ.length*.5);
-    if(busyN>=3){D.nextSpawn=D.t+2.5}
-    else{spawn();D.nextSpawn=D.t+Math.max(8,D.interval*rnd(.85,1.2))}
+    if(busyN>=3){D.nextSpawn=D.t+2}
+    else{spawn();D.nextSpawn=D.t+Math.max(6,D.interval*rnd(.85,1.2))}
   }
   for(const c of [...D.queue]){
     const serving=D.serving&&D.serving.c===c;
@@ -1554,7 +1554,7 @@ function menuBoard(sh='sang'){
   const items=S.menu[sh].map(d=>`<li>${timg(d,'bimg')}<span>${DISHES[d].n}</span><span class="dots"></span><span>${DISHES[d].p}k</span></li>`).join('');
   ov(`<div class="card pad14" style="padding:14px"><div class="board"><h2>Thực đơn ${sh==='sang'?'ca sáng':'ca chiều'}</h2><div class="d">Ngày ${S.day} · ${sh==='sang'?'10:00 – 13:00':'17:00 – 20:00'} · cơm trắng 10k/suất</div><ul>${items}</ul>
   <div class="fine">Giá trên là suất vừa · ít rẻ hơn, nhiều đắt hơn · mang về +2k hộp</div></div>
-  ${S.day===1&&sh==='sang'?`<p class="sub">Mỗi ngày có 2 ca: sáng 10:00–13:00 và chiều 17:00–20:00, mỗi ca một thực đơn khác nhau, khoảng 10 khách. Mỗi ca chơi chừng 2 phút.</p>`:''}
+  ${S.day===1&&sh==='sang'?`<p class="sub">Mỗi ngày có 2 ca: sáng 10:00–13:00 và chiều 17:00–20:00, mỗi ca một thực đơn khác nhau, khách đến liên tục tới gần giờ đóng cửa. Mỗi ca chơi chừng 2 phút.</p>`:''}
   <div class="actions"><button class="btn ghost" data-o="mhome" ${sh==='chieu'?'data-lose="1"':''}>🏠</button>${TEST&&sh==='sang'?'<button class="btn ghost" data-o="tshop">🧪 Sửa sang quán</button>':''}<span class="grow"></span><button class="btn primary" data-o="open">${sh==='sang'?'Mở hàng ca sáng!':'Mở hàng ca chiều!'}</button></div></div>`);
 }
 function pause(){D.paused=true;SND.musicStop();SND.scoopStop();ov(`<div class="card">${XB('resume')}<h2>Tạm nghỉ</h2><p class="sub">Quán đang tạm dừng, khách đứng yên chờ bạn.</p>
