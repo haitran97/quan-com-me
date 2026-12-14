@@ -1314,7 +1314,7 @@ function renderScene(){
     return `<div class="tbl free" aria-label="Bàn ${i+1} trống"><span class="tl tb">${U('tblBack')}</span><span class="tl tf">${U('tblFront')}</span><span class="tl ti">${U('tblItems')}</span>${no}</div>`;
   }).join('');
   const dirty=D.tables.filter(t=>t.st==='dirty').length;
-  $('#diningScene').innerHTML=`${decorLayer('dining')}
+  $('#diningScene').innerHTML=`
     <div class="dhead"><span class="qlabel">${S.staff.cleaner?CI('don','tiny')+' Nhân viên đang dọn bàn':dirty?`${dirty} bàn bẩn · bấm để dọn và rửa bát`:'Bàn sạch sẽ'}</span><span class="qlabel">🍽️ ${D.clean}/${S.plates} đĩa sạch</span></div>
     <div class="tables">${tables}</div>
     ${D.waitSeat.length?`<div class="qline"><span class="qlabel">Đang đứng chờ bàn</span><div class="qrow">${D.waitSeat.map(c=>custHTML(c)).join('')}</div></div>`:''}`;
