@@ -544,7 +544,7 @@ img.mini{width:28px;height:23px}
 .qrow .cust.pickable{cursor:pointer;border-radius:14px;transition:transform .12s}
 .qrow .cust.pickable:hover,.qrow .cust.pickable:focus-visible{transform:translateY(-4px)}
 .qrow .cust.pickable:active{transform:scale(.94)}
-.qrow .cust.pickable .tag::after{content:" · chọn";font-weight:800}
+
 .qrow .cust.pickable.low{animation:bdp 1s ease-in-out infinite}
 .ktray .res.miss{color:var(--bad);background:var(--bad-soft)}
 
@@ -568,6 +568,44 @@ svg.can.mini{width:14px;height:22px;display:inline-block;vertical-align:middle;f
 /* Bếp trên màn hình thấp: khay món co lại để luôn thấy đĩa và nút Xong */
 @media (max-height:760px){.s-kitchen .ktrays{min-height:120px}.kbuild .scoop .actions .btn{padding-left:12px;padding-right:12px}}
 @media (max-height:640px){.s-kitchen .ktrays{min-height:96px}.kgauge{padding:4px 8px 2px;margin-top:4px}.kgauge .now{font-size:12px;margin-bottom:2px}.kgauge .gauge{height:26px}.kgauge .fb{min-height:15px;font-size:12px;margin-top:2px}.kbuild .vessel{width:70px;height:70px}.kbuild .build{grid-template-columns:70px minmax(0,1fr)}}
+/* ==== Sửa UX 14/12 ==== */
+.sign .ic{width:44px;height:40px;font-size:18px}
+@media (max-height:760px){.sign .ic{width:42px;height:38px}}
+.linkbtn{min-height:40px;padding:8px 10px}
+.cust .tag{font-size:11.5px;padding:2px 6px}
+.qrow .cust .tag{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.s-kitchen .ktray small{font-size:12px}
+.kgauge .gz{font-size:12px;font-weight:800}
+.react.rate{font-size:20px;padding:3px 9px;z-index:6;animation:pop .35s ease-out,floatup 4s ease-out forwards}
+.react.rate i{font-size:15px;color:#e0a100;letter-spacing:1px;margin-left:4px}
+@keyframes floatup{0%,70%{translate:0 0;opacity:1}100%{translate:0 -14px;opacity:0}}
+.btn.go{animation:breathe 1.1s ease-in-out infinite;box-shadow:0 0 0 3px #ffd43b,0 4px 0 rgba(0,0,0,.2)}
+.btn.short{display:flex;flex-direction:column;align-items:center;line-height:1.1;padding-top:5px;padding-bottom:5px}
+.btn.short small{font-size:11px;color:var(--bad);font-weight:700;opacity:1}
+/* Thu ngân: cảnh khách nhỏ lại khi đang thối tiền, hoá đơn gọn */
+.s-cash.paying .scn{min-height:0;flex:0 0 auto;height:clamp(150px,27dvh,230px);overflow:hidden}
+.s-cash.paying .stg{min-height:0;flex:1 1 auto;padding-bottom:6px}
+.s-cash.paying .qline{padding-top:6px}
+.s-cash.paying .given{margin-top:6px}
+.s-cash.paying .act .actions{margin-top:8px}
+.s-cash.paying .hero .av{width:96px;height:120px}
+.s-cash.paying .hero{grid-template-columns:96px minmax(0,1fr)}
+.s-cash.paying .hero .react{left:48px}
+.billS{margin-top:4px;background:#fffef8;border:1px solid #e0d6bd;border-top:4px solid #3b2a1e;border-radius:4px 4px 12px 12px;padding:6px 10px}
+.billS .bl{font-size:12.5px;color:var(--muted);line-height:1.4}.billS .bl b{color:var(--ink);font-weight:700}
+.billS .bt{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:14px;flex-wrap:wrap}.billS .bt b{font-size:16px}
+.billS .pd{color:var(--blue-dk)}.billS .who{display:none;font-weight:800;font-size:14px;margin-bottom:2px}
+.s-cash.paying .change{margin-top:8px}.s-cash.paying .notes{margin-top:8px}
+/* Đóng gói: hộp to ở giữa */
+.packstage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:0}
+.bigbox{transform:scale(1.55);transform-origin:50% 50%;margin:28px 0}
+.packnote{font-weight:700;font-size:14px;background:var(--paper);border-radius:999px;padding:5px 14px;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+@media (max-height:640px){.bigbox{transform:scale(1.1);margin:6px 0}}
+/* Tiếp khách trên máy thấp: gợi ý gọn để không che lời khách */
+@media (max-height:700px){.s-counter .hint{font-size:12.5px;padding:6px 10px;margin-bottom:6px}}
+@media (max-height:680px){.s-cash.paying .scn{display:none}.billS .who{display:block}
+ .s-cash.paying .change>div{padding:5px 10px}.s-cash.paying .change b{font-size:17px}.s-cash.paying .note{padding:8px 2px;font-size:16px}.s-cash.paying .sug{margin-top:5px}.s-cash.paying .notes{gap:6px}}
+@media (max-height:580px){.s-cash.paying .billS .bl{display:none}}
 </style>
 
 </head>
@@ -863,6 +901,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const shift=(l,d)=>LV[Math.max(0,Math.min(2,LV.indexOf(l)+d))];
 const center=(l,o=0)=>(ZONES[l][0]+ZONES[l][1])/2+o;
 const fmt=k=>(Math.round(k)*1000).toLocaleString('vi-VN')+'đ';
+const fmtK=k=>{k=Math.round(k);const a=Math.abs(k);return a>=1000?(k/1000).toFixed(a%1000?1:0).replace('.',',')+'tr':k+'k'};
 const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1017,8 +1056,11 @@ function finalize(){
   if(wait<55)iss.push({k:'wait',w:(100-wait)*.6});
   c.rate={acc,speed,wait};(D.rates||(D.rates=[])).push(c.rate);
   c.score=acc*.55+speed*.2+wait*.25-pen;c.perfect=perfect&&pen===0;c.issues=iss;
-  react(c,c.perfect?'🤩':c.score>=80?'😋':c.score>=62?'🙂':'😐',c.perfect?'Tuyệt!':'');if(c.perfect)SND.play('yay');
-  toast(`Chính xác ${acc}% · Tốc độ múc ${speed}% · Chờ ${wait}%`);
+  {const sc=c.score,st=sc>=88?5:sc>=75?4:sc>=58?3:sc>=40?2:1;
+   react(c,c.perfect?'🤩':c.score>=80?'😋':c.score>=62?'🙂':'😐',stars(st));c.react.until=D.t+4;c.react.big=1;D.reactEnd=Math.max(D.reactEnd||0,D.t+4.05);
+   const worst=acc<=Math.min(speed,wait)?'Múc chưa chuẩn':speed<=wait?'Múc hơi chậm':'Khách chờ lâu';
+   toast(st>=5?'Suất cơm hoàn hảo! ⭐⭐⭐⭐⭐':st>=4?`${stars(st)} Ngon!`:`${stars(st)} · ${worst}`)}
+  if(c.perfect)SND.play('yay');
   D.queue=D.queue.filter(x=>x!==c);D.serving=null;
   c.phase='pay';c.payMax=36+decorPat();c.payPat=c.payMax;c.note=pickNote(c.total);
   D.payQ.push(c);sceneDirty=true;
@@ -1128,11 +1170,11 @@ function goSoon(name,ms=380){setTimeout(()=>{if(D&&!D.ended)go(name)},ms)}
 
 /* ================== VẼ CẢNH ================== */
 function patOf(c){return c.phase==='pay'?c.payPat/c.payMax:c.phase==='waitSeat'?Math.max(0,c.seatPat)/20:c.pat/c.maxPat}
-function reactHTML(c){return c.react&&c.react.until>D.t?`<span class="react">${c.react.e}${c.react.txt?`<i>${esc(c.react.txt)}</i>`:''}</span>`:''}
+function reactHTML(c){return c.react&&c.react.until>D.t?`<span class="react ${c.react.big?'rate':''}">${c.react.e}${c.react.txt?`<i>${esc(c.react.txt)}</i>`:''}</span>`:''}
 function moodOf(c){return c.react&&c.react.until>D.t?(['🤩','😋','🙂'].includes(c.react.e)?'happy':'sad'):''}
 function faceOf(c){const m=moodOf(c);return CF(c.ty.im,m==='happy'?(c.react.e==='🤩'?['ratvui','vui']:['vui']):m==='sad'?['buc']:(D.t-(c.born||-9)<2.5?['vui']:[]))}
 function custHTML(c,cls=''){
-  return `<button class="cust ${cls} ${moodOf(c)}" data-cid="${c.id}" aria-label="${esc(c.ty.n)}"><span class="av">${faceOf(c)}</span><span class="tag ${c.mode}">${c.mode==='dine'?'Tại quán':'Mang về'}</span>${reactHTML(c)}</button>`;
+  return `<button class="cust ${cls} ${moodOf(c)}" data-cid="${c.id}" aria-label="${esc(c.ty.n)}"><span class="av">${faceOf(c)}</span><span class="tag ${c.mode}">${c.mode==='dine'?'🍽️ Ở đây':'🥡 Mang về'}</span>${reactHTML(c)}</button>`;
 }
 function bigCust(c,say){
   return `<div class="hero cust ${moodOf(c)}" data-cid="${c.id}"><span class="av">${faceOf(c)}</span>${reactHTML(c)}
@@ -1183,7 +1225,7 @@ function live(){
   const SH=SHIFTS[D.shift],mins=Math.min(180,Math.floor(D.t/D.len*180)),hh=SH.h+Math.floor(mins/60),mm=mins%60;
   const k=`${S.day}|${D.shift}|${hh}:${mm}|${S.money}|${S.rep}|${D.clean}|${S.boxes}|${D.t>=D.len}`;
   if(live.k!==k){live.k=k;
-    $('#hud').innerHTML=`${TEST?'<span class="chip low">🧪 Thử</span>':''}<span class="chip">Ngày ${S.day} · ${SH.ic} ${SH.n}</span><span class="chip clock">🕐 ${hh}:${String(mm).padStart(2,'0')}${D.t>=D.len?' · hết giờ':''}</span><span class="chip">💰 ${fmt(S.money)}</span><span class="chip">⭐ ${S.rep.toFixed(1)}</span><span class="chip ${D.clean<=1?'low':''}">🍽️ ${D.clean}/${S.plates}</span><span class="chip ${S.boxes<=2?'low':''}">🥡 ${S.boxes}</span>`;
+    $('#hud').innerHTML=`${TEST?'<span class="chip low">🧪 Thử</span>':''}<span class="chip">Ngày ${S.day} · ${SH.ic}</span><span class="chip clock">🕐 ${hh}:${String(mm).padStart(2,'0')}${D.t>=D.len?' · hết giờ':''}</span><span class="chip">💰 ${fmtK(S.money)}</span><span class="chip">⭐ ${S.rep.toFixed(1)}</span>${D.clean<=2?`<span class="chip low">🍽️ ${D.clean}</span>`:''}${S.boxes<=3?`<span class="chip low">🥡 ${S.boxes}</span>`:''}`;
   }
   // huy hiệu trên thanh điều hướng
   const low=a=>a.some(c=>patOf(c)<.3);
@@ -1215,7 +1257,7 @@ function counterAct(){
   const c=s.c;
   if(s.step==='container'){
     const needPlate=c.mode==='dine'&&D.clean<=0,needBox=c.mode==='take'&&S.boxes<=0;
-    return tut('Nghe khách nói: ăn ở đây thì lấy <b>Đĩa</b>, mang về thì lấy <b>Hộp</b>. Muốn phục vụ người khác trước? Chạm vào họ trong hàng chờ.')+
+    return (S.served<2?tut:()=>'')('Nghe khách nói: ăn ở đây thì lấy <b>Đĩa</b>, mang về thì lấy <b>Hộp</b>. Muốn phục vụ người khác trước? Chạm vào họ trong hàng chờ.')+
     `<div class="grid2"><button class="btn big plateb call" data-a="plate"><span class="bi">🍽️</span>Lấy đĩa<small>Ăn tại quán · còn ${D.clean} sạch</small></button><button class="btn big boxb call" data-a="box"><span class="bi">🥡</span>Lấy hộp<small>Mang về · còn ${S.boxes}</small></button></div>`+
     (needPlate||needBox?`<div class="actions"><span class="sub grow warnline">${needPlate?'Hết đĩa sạch: sang Bàn ăn dọn bàn, hoặc':'Hết hộp:'}</span><button class="btn ghost" data-a="away">Xin lỗi, hết đồ</button></div>`:'');
   }
@@ -1227,9 +1269,10 @@ function kitchenAct(){
   const c=s.c;
   if(s.step==='pack'){
     const b=(k,e,n)=>`<button class="btn ${s.pack[k]?'on':''}" data-a="pk" data-k="${k}">${e}<small>${s.pack[k]?'✓ ':''}${n}</small></button>`;
-    return `<div class="khead">${cook}${ticketHTML(c)}</div><div class="kfill"></div>
-    <div class="kbuild">${tut('Suất mang về cần đủ đũa, thìa và túi canh.')}<div class="packrow">${vesselHTML(s)}<div class="pack">${b('dua','🥢','Đũa')}${b('thia','🥄','Thìa')}${b('canh','🍲','Canh')}</div></div>
-    <div class="actions">${S.decor.includes('tuda')?`<button class="btn fridgeb ${c.drink&&!s.drink?'call':''}" data-a="fridge">🧊 ${s.drink?canSVG(s.drink,'mini')+' '+DRINKS[s.drink].n:'Mở tủ nước'}</button>`:''}<span class="grow"></span><button class="btn primary" data-a="packdone">Đóng hộp ➜ ${S.staff.cashier?'giao khách':'thu tiền'}</button></div></div>`;
+    const nPk=['dua','thia','canh'].filter(k=>s.pack[k]).length;
+    return `<div class="khead">${cook}${ticketHTML(c)}</div><div class="kfill packstage"><div class="bigbox">${vesselHTML(s)}</div><div class="packnote">${nPk===3?'✓ Đủ đũa, thìa, canh rồi!':`Bỏ vào túi: đũa, thìa, canh (${nPk}/3)`}</div></div>
+    <div class="kbuild">${tut('Suất mang về cần đủ đũa, thìa và túi canh.')}<div class="packrow"><div class="pack">${b('dua','🥢','Đũa')}${b('thia','🥄','Thìa')}${b('canh','🍲','Canh')}</div></div>
+    <div class="actions">${S.decor.includes('tuda')?`<button class="btn fridgeb ${c.drink&&!s.drink?'call':''}" data-a="fridge">🧊 ${s.drink?canSVG(s.drink,'mini')+' '+DRINKS[s.drink].n:'Mở tủ nước'}</button>`:''}<span class="grow"></span><button class="btn primary ${nPk===3?'go':''}" data-a="packdone">Đóng hộp ➜ ${S.staff.cashier?'giao khách':'thu tiền'}</button></div></div>`;
   }
   const act=s.active,isRice=act==='rice',ord=isRice?{a:c.rice}:c.items.find(i=>i.d===act);
   const name=isRice?'Cơm':DISHES[act].n;
@@ -1246,7 +1289,7 @@ function kitchenAct(){
   <div class="kbuild">${tut('<b>Giữ ngón tay lên khay món</b> khách gọi để xúc. Thả tay khi vạch vào vùng xanh. <b>Mỗi món chỉ múc 1 lần</b>, múc nhanh và chuẩn để khách vui!')}
   <div class="build">${vesselHTML(s)}<div class="scoop">
     <div class="holdhint">${auntRice?'🧑‍🍳 Dì đã xới cơm cho khách':cur!=null?'🔒 Đã múc món này, không múc lại được':'👆 Giữ ngón tay lên khay <b>'+esc(name)+'</b> để xúc'}</div>
-  <div class="actions">${S.decor.includes('tuda')?`<button class="btn fridgeb ${c.drink&&!s.drink?'call':''}" data-a="fridge">🧊 ${s.drink?canSVG(s.drink,'mini')+' '+DRINKS[s.drink].n:'Mở tủ nước'}</button>`:''}<span class="grow"></span><button class="btn primary" data-a="done">${c.mode==='take'&&!S.aunt?'Đóng gói ➜':S.staff.cashier?'Xong, giao khách ➜':'Xong, thu tiền ➜'}</button></div></div></div></div>`;
+  <div class="actions">${S.decor.includes('tuda')?`<button class="btn fridgeb ${c.drink&&!s.drink?'call':''}" data-a="fridge">🧊 ${s.drink?canSVG(s.drink,'mini')+' '+DRINKS[s.drink].n:'Mở tủ nước'}</button>`:''}<span class="grow"></span><button class="btn primary ${c.items.every(i=>s.sc[i.d]!=null)&&(s.sc.rice!=null||S.aunt)?'go':''}" data-a="done">${c.mode==='take'&&!S.aunt?'Đóng gói ➜':S.staff.cashier?'Xong, giao khách ➜':'Xong, thu tiền ➜'}</button></div></div></div></div>`;
 }
 function cashAct(){
   if(S.staff.cashier) return `<div class="idle"><b>Thu ngân đang lo phần này</b>Mẹ cứ tập trung tiếp khách và múc cơm.</div>`;
@@ -1258,6 +1301,7 @@ function cashAct(){
   if(c.mode==='take') lines.push(['Hộp mang về',2]);
   if(c.drink) lines.push([DRINKS[c.drink].n,DRINKS[c.drink].p]);
   const bill=`<div class="bill">${lines.map(([n,p])=>`<div><span>${esc(n)}</span><span>${fmt(p)}</span></div>`).join('')}<div class="tot"><span>Tổng</span><span>${fmt(c.total)}</span></div><div class="paid"><span>Khách đưa</span><span>${fmt(c.note)}</span></div></div>`;
+  const billS=`<div class="billS"><div class="who">${c.react&&c.react.until>D.t?c.react.e+' ':''}${esc(c.ty.n)} · <span class="sub">“Tính tiền cho tôi với.”</span></div><div class="bl">${lines.map(([n,p])=>`${esc(n)} <b>${p}k</b>`).join(' · ')}</div><div class="bt"><span>Tổng <b>${fmt(c.total)}</b></span><span class="pd">Khách đưa <b>${fmt(c.note)}</b></span></div></div>`;
   if(c.note===c.total) return bill+`<div class="actions"><span class="grow sub">Khách đưa vừa đủ tiền.</span><button class="btn primary" data-a="paydone">Nhận tiền</button></div>`;
   const cols={200:'#e9b8a6',100:'#b9d7a4',50:'#e7b9d2',20:'#9cc5e0',10:'#d9c28a',5:'#c9b6e4',2:'#c7c2b3',1:'#d8d2c2'};
   const need=c.note-c.total,left=need-g;
@@ -1265,7 +1309,7 @@ function cashAct(){
   const sug=[];let r=Math.max(0,left);for(const n of [200,100,50,20,10,5,2,1]){while(r>=n){sug.push(n);r-=n}}
   const nextN=sug[0];
   const notes=[200,100,50,20,10,5,2,1].filter(n=>n<c.note).map(n=>`<button class="note ${n===nextN?'next':''}" style="background:${cols[n]}" data-a="note" data-v="${n}">${n}k</button>`).join('');
-  return bill+
+  return billS+
   `<div class="change ${left===0?'ok':left<0?'over':''}"><div><span>Phải thối</span><b>${fmt(need)}</b></div><div><span>${left>0?'Còn thiếu':left<0?'Thối thừa':'Đủ rồi'}</span><b>${left===0?'✓':fmt(Math.abs(left))}</b></div></div>
   ${left>0?`<div class="sug">💡 Gợi ý: ${sug.map(n=>`<span>${n}k</span>`).join('+')}</div>`:''}
   <div class="given"><span>Đã đưa: <b>${fmt(g)}</b></span><span class="sub">${D.given.map(n=>n+'k').join(' + ')}</span></div>
@@ -1277,6 +1321,7 @@ function renderPanel(){
   $('#counterAct').innerHTML=counterAct();
   $('#kitchenAct').innerHTML=kitchenAct()+fridgeHTML();fitTrays();
   $('#cashAct').innerHTML=cashAct();
+  document.querySelector('.s-cash').classList.toggle('paying',!!$('#cashAct .billS'));
   sceneDirty=true;
 }
 function fridgeHTML(){
@@ -1289,7 +1334,7 @@ function fitTrays(){
   const el=document.querySelector('.s-kitchen .ktrays');if(!el)return;
   const n=el.children.length,W=el.clientWidth-12,H=el.clientHeight-12;if(!n||W<=0||H<=0)return;
   let best={cols:4,size:0};
-  for(let cols=3;cols<=7;cols++){const rows=Math.ceil(n/cols),cw=(W-(cols-1)*4)/cols,ch=(H-(rows-1)*4)/rows,size=Math.min(cw-6,ch-22);if(size>best.size)best={cols,size}}
+  for(let cols=3;cols<=7;cols++){const rows=Math.ceil(n/cols),cw=(W-(cols-1)*4)/cols,ch=(H-(rows-1)*4)/rows,size=Math.min(cw-6,ch-28);if(size>best.size)best={cols,size}}
   el.style.gridTemplateColumns=`repeat(${best.cols},minmax(0,1fr))`;
   el.style.setProperty('--ti',Math.max(34,Math.min(120,Math.floor(best.size)))+'px');
 }
@@ -1452,7 +1497,7 @@ function title(){
   ${saved&&saved.day>1?`<button class="btn primary" data-o="cont">Bán tiếp · Ngày ${S.day}</button><button class="btn ghost" data-o="new">Chơi lại từ đầu</button>`:`<button class="btn primary" data-o="new">Mở quán</button>`}`}
   ${CLOUD.ok?`<button class="btn ghost" data-o="top">🏆 Bảng xếp hạng</button>`:''}
   <div class="tlinks"><button class="linkbtn" data-o="help">❓ Cách chơi</button><button class="linkbtn" data-o="tsnd">${SND.on?'🔊 Âm thanh: bật':'🔇 Âm thanh: tắt'}</button></div>
-  <button class="linkbtn" data-o="test">🧪 Chế độ thử: mở hết tính năng (không lưu điểm)</button>
+  ${!CLOUD.ok||/test/.test(location.search+location.hash)?`<button class="linkbtn" data-o="test">🧪 Chế độ thử: mở hết tính năng (không lưu điểm)</button>`:''}
   <p class="sub" style="text-align:center;font-size:11.5px;margin:0">Bản chơi thử · Tranh vẽ món ăn và nhân vật bằng Gemini.<br>Phiên bản 1.1 · tự cập nhật</p></div></div>`);
 }
 let guestMode=false;
@@ -1566,7 +1611,7 @@ function shop(from){shopFrom=from||shopFrom;
     else if(it.done) btn=`<button class="btn" disabled>${it.deco?'Đã có':'Đã thuê'}</button>`;
     else if(it.lock) btn=`<button class="btn" disabled>${it.lock}</button>`;
     else if(!it.ok()) btn=`<button class="btn" disabled>Đủ rồi</button>`;
-    else btn=`<button class="btn ${S.money>=it.c?'dark':''}" data-o="buy" data-id="${it.id}" ${S.money>=it.c?'':'disabled'}>${fmt(it.c)}</button>`;
+    else btn=S.money>=it.c?`<button class="btn dark" data-o="buy" data-id="${it.id}">${fmt(it.c)}</button>`:`<button class="btn short" disabled>${fmt(it.c)}<small>thiếu ${fmtK(it.c-S.money)}</small></button>`;
     return `<div class="item"><span class="e">${it.e}</span><span class="t"><b>${it.n}</b><small>${it.d}</small></span>${btn}</div>`;
   };
   const items=shopItems();
