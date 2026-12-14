@@ -606,6 +606,11 @@ svg.can.mini{width:14px;height:22px;display:inline-block;vertical-align:middle;f
 @media (max-height:680px){.s-cash.paying .scn{display:none}.billS .who{display:block}
  .s-cash.paying .change>div{padding:5px 10px}.s-cash.paying .change b{font-size:17px}.s-cash.paying .note{padding:8px 2px;font-size:16px}.s-cash.paying .sug{margin-top:5px}.s-cash.paying .notes{gap:6px}}
 @media (max-height:580px){.s-cash.paying .billS .bl{display:none}}
+/* Thước kiểu ngắm: chỉ một vạch dọc chạy qua lại, không tô đầy */
+.kgauge .gfill{background:none;border-right:0;overflow:visible}
+.kgauge .gfill::after{content:"";position:absolute;right:-3px;top:-4px;bottom:-4px;width:6px;border-radius:3px;background:#c4161c;box-shadow:0 0 0 2px #fff,0 0 8px rgba(196,22,28,.6)}
+.kgauge .gfill[style*="width:0%"]::after,.kgauge .gfill[style*="width: 0%"]::after{display:none}
+.kgauge .gauge{overflow:visible}
 </style>
 
 </head>
@@ -1146,7 +1151,10 @@ let last=performance.now();
 function loop(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;
   if(D&&!D.paused&&$('#ov').hidden&&!D.ended&&!D.between) tick(dt);
-  if(hold&&D&&!D.paused){hold.v=Math.min(100,hold.v+dt*SPEED()*(.55+hold.v/100*1.1));updateGauge(hold.v)}
+  if(hold&&D&&!D.paused){ // vạch chạy qua lại liên tục, chạm để dừng
+    hold.v+=hold.dir*dt*SPEED();
+    if(hold.v>=100){hold.v=200-hold.v;hold.dir=-1}else if(hold.v<=0){hold.v=-hold.v;hold.dir=1}
+    updateGauge(hold.v)}
   if(D){if(sceneDirty){renderScene();sceneDirty=false}live()}
   requestAnimationFrame(loop);
 }
@@ -1158,6 +1166,7 @@ let curScreen='counter';
 function go(name,instant){
   if(!SCREENS.includes(name))return;
   const changed=name!==curScreen;curScreen=name;if(D)D.screen=name;
+  if(hold&&name!=='kitchen'){hold=null;SND.scoopStop()}
   const tr=$('#track');tr.classList.toggle('instant',!!instant);
   tr.style.transform=`translateX(${-SCREENS.indexOf(name)*25}%)`;
   document.querySelectorAll('.screen').forEach(s=>{const on=s.dataset.s===name;s.classList.toggle('cur',on);s.inert=!on;s.setAttribute('aria-hidden',!on)});
@@ -1280,15 +1289,15 @@ function kitchenAct(){
   const zones=LV.map(l=>{const [za,zb]=Z(l,zo);return `<div class="gz ${ord&&ord.a===l?'target':''}" style="left:${za}%;width:${zb-za}%">${LVN[l]}</div>`}).join('');
   const cur=s.sc[act],fb=s.last&&s.last.k===act?s.last:null,auntRice=S.aunt&&isRice;
   const trayBtn=(k,art,n)=>{const v=s.sc[k];const want=k==='rice'||c.items.some(i=>i.d===k);
-    return `<button class="ktray ${k===act?'on':''} ${want?'want':''}" data-k="${k}" aria-pressed="${k===act}" aria-label="Giữ để xúc ${esc(n)}">${art}<span class="ladle" aria-hidden="true">🥄</span><small>${n}</small>${v!=null?(()=>{const o=k==='rice'?{a:c.rice}:c.items.find(x=>x.d===k),hit=o&&scoopScore(v,o.a,(s.off&&s.off[k])||0)>=70;return `<span class="res ${hit?'':'miss'}">${hit?'✓':'✗'} ${LVN[v<34?'it':v<62?'vua':'nhieu']}</span>`})():''}</button>`};
+    return `<button class="ktray ${k===act?'on':''} ${want?'want':''}" data-k="${k}" aria-pressed="${k===act}" aria-label="Chạm để xúc ${esc(n)}">${art}<span class="ladle" aria-hidden="true">🥄</span><small>${n}</small>${v!=null?(()=>{const o=k==='rice'?{a:c.rice}:c.items.find(x=>x.d===k),hit=o&&scoopScore(v,o.a,(s.off&&s.off[k])||0)>=70;return `<span class="res ${hit?'':'miss'}">${hit?'✓':'✗'} ${LVN[v<34?'it':v<62?'vua':'nhieu']}</span>`})():''}</button>`};
   return `<div class="khead">${cook}${ticketHTML(c)}</div>
   <div class="kgauge"><div class="now">Đang xúc: <b>${name}</b> ${ord?`· khách muốn <b>${LVN[ord.a]}</b>`:'<span class="warnline">· khách không gọi món này!</span>'}</div>
     <div class="gauge">${zones}<div class="gfill" id="gfill" style="width:${cur||0}%"></div>${cur!=null?`<div class="gmark" style="left:${cur}%"></div>`:''}</div>
     <div class="fb ${fb?fb.cls:''}" id="fb">${fb?fb.txt:''}</div></div>
   <div class="ktrays">${trayBtn('rice','<span class="potart" aria-hidden="true"><i></i></span>','Nồi cơm')}${D.menu.map(d=>trayBtn(d,timg(d),DISHES[d].n)).join('')}</div>
-  <div class="kbuild">${tut('<b>Giữ ngón tay lên khay món</b> khách gọi để xúc. Thả tay khi vạch vào vùng xanh. <b>Mỗi món chỉ múc 1 lần</b>, múc nhanh và chuẩn để khách vui!')}
+  <div class="kbuild">${tut('<b>Chạm khay món</b> khách gọi: vạch trên thước chạy qua lại. <b>Chạm lần nữa</b> để dừng đúng vùng xanh. <b>Mỗi món chỉ múc 1 lần</b>, múc nhanh và chuẩn để khách vui!')}
   <div class="build">${vesselHTML(s)}<div class="scoop">
-    <div class="holdhint">${auntRice?'🧑‍🍳 Dì đã xới cơm cho khách':cur!=null?'🔒 Đã múc món này, không múc lại được':'👆 Giữ ngón tay lên khay <b>'+esc(name)+'</b> để xúc'}</div>
+    <div class="holdhint">${auntRice?'🧑‍🍳 Dì đã xới cơm cho khách':cur!=null?'🔒 Đã múc món này, không múc lại được':'👆 Chạm khay <b>'+esc(name)+'</b> để múc, chạm lần nữa để dừng'}</div>
   <div class="actions">${S.decor.includes('tuda')?`<button class="btn fridgeb ${c.drink&&!s.drink?'call':''}" data-a="fridge">🧊 ${s.drink?canSVG(s.drink,'mini')+' '+DRINKS[s.drink].n:'Mở tủ nước'}</button>`:''}<span class="grow"></span><button class="btn primary ${c.items.every(i=>s.sc[i.d]!=null)&&(s.sc.rice!=null||S.aunt)?'go':''}" data-a="done">${c.mode==='take'&&!S.aunt?'Đóng gói ➜':S.staff.cashier?'Xong, giao khách ➜':'Xong, thu tiền ➜'}</button></div></div></div></div>`;
 }
 function cashAct(){
@@ -1306,12 +1315,9 @@ function cashAct(){
   const cols={200:'#e9b8a6',100:'#b9d7a4',50:'#e7b9d2',20:'#9cc5e0',10:'#d9c28a',5:'#c9b6e4',2:'#c7c2b3',1:'#d8d2c2'};
   const need=c.note-c.total,left=need-g;
   // gợi ý: cách thối ít tờ nhất cho phần còn lại
-  const sug=[];let r=Math.max(0,left);for(const n of [200,100,50,20,10,5,2,1]){while(r>=n){sug.push(n);r-=n}}
-  const nextN=sug[0];
-  const notes=[200,100,50,20,10,5,2,1].filter(n=>n<c.note).map(n=>`<button class="note ${n===nextN?'next':''}" style="background:${cols[n]}" data-a="note" data-v="${n}">${n}k</button>`).join('');
+  const notes=[200,100,50,20,10,5,2,1].filter(n=>n<c.note).map(n=>`<button class="note" style="background:${cols[n]}" data-a="note" data-v="${n}">${n}k</button>`).join('');
   return billS+
   `<div class="change ${left===0?'ok':left<0?'over':''}"><div><span>Phải thối</span><b>${fmt(need)}</b></div><div><span>${left>0?'Còn thiếu':left<0?'Thối thừa':'Đủ rồi'}</span><b>${left===0?'✓':fmt(Math.abs(left))}</b></div></div>
-  ${left>0?`<div class="sug">💡 Gợi ý: ${sug.map(n=>`<span>${n}k</span>`).join('+')}</div>`:''}
   <div class="given"><span>Đã đưa: <b>${fmt(g)}</b></span><span class="sub">${D.given.map(n=>n+'k').join(' + ')}</span></div>
   <div class="notes">${notes}</div>
   <div class="actions"><button class="btn ghost" data-a="payreset">Đếm lại</button><span class="grow"></span><button class="btn primary" data-a="paydone">Trả tiền thối</button></div>`;
@@ -1381,20 +1387,20 @@ function switchDish(k){
   document.querySelectorAll('#kitchenAct .ktray').forEach(t=>{const on=t.dataset.k===k;t.classList.toggle('on',on);t.setAttribute('aria-pressed',on)});
 }
 function holdStart(k){
-  const s=D&&D.serving;if(!s||s.step!=='build'||hold||D.paused||curScreen!=='kitchen')return;
+  if(hold){holdEnd();return} // đang chạy: chạm bất kỳ khay nào = dừng
+  const s=D&&D.serving;if(!s||s.step!=='build'||D.paused||curScreen!=='kitchen')return;
   if(k&&k!==s.active){s.active=k;switchDish(k)}
   if(S.aunt&&s.active==='rice'){toast('Dì đã xới cơm rồi, Mẹ xúc thức ăn thôi.');return}
   if(s.sc[s.active]!=null){toast('Món này múc rồi, mỗi món chỉ được múc một lần.');SND.play('wrong');return}
-  hold={v:0,t0:performance.now()};SND.scoopStart();
+  hold={v:0,dir:1,t0:performance.now()};SND.scoopStart();
   const t=document.querySelector(`.ktray[data-k="${s.active}"]`);if(t)t.classList.add('scooping');
   const m=$('.gmark');if(m)m.remove();
   const fb=$('#fb');if(fb){fb.textContent='';fb.className='fb'}
   const fo=document.querySelector(`.kbuild .food[data-k="${s.active}"]`);if(fo)fo.style.width='22px';
 }
 function holdEnd(){
-  if(!hold)return;const quick=performance.now()-hold.t0<170;const v=Math.round(hold.v);hold=null;SND.scoopStop();
+  if(!hold)return;const v=Math.round(hold.v);hold=null;SND.scoopStop();
   const s=D.serving;if(!s){return}
-  if(quick){renderPanel();return} // chạm nhanh = chỉ chọn khay, không tính
   s.sc[s.active]=v;
   const ord=s.active==='rice'?{a:s.c.rice}:s.c.items.find(i=>i.d===s.active);
   if(!ord) s.last={k:s.active,cls:'bad',txt:'Khách không gọi món này, bỏ ra nhé.'};
@@ -1402,20 +1408,18 @@ function holdEnd(){
     s.last={k:s.active,cls:sc===100?'good':sc>=75?'ok':'bad',txt:sc===100?'Chuẩn từng thìa! 🤩':sc>=75?'Khéo đấy 👍':d==='less'?'Trượt rồi, hơi ít! 😬':'Trượt rồi, nhiều quá! 😬'};SND.play(sc===100?'good':sc>=75?'ok':'bad')}
   renderPanel();
 }
-$('#stage').addEventListener('pointerdown',e=>{const t=e.target.closest('.ktray[data-k]');if(t){e.preventDefault();
-  // dự phòng: nghe sự kiện nhấc tay ngay trên khay, phòng khi nó không lan ra ngoài
-  t.addEventListener('pointerup',holdEnd,{once:true});t.addEventListener('touchend',holdEnd,{once:true});
-  holdStart(t.dataset.k)}});
+$('#stage').addEventListener('pointerdown',e=>{
+  const t=e.target.closest('.ktray[data-k]');
+  if(t){e.preventDefault();holdStart(t.dataset.k);return}
+  if(hold&&e.target.closest('.kgauge')){e.preventDefault();holdEnd()} // chạm vào thước cũng dừng
+});
 $('#stage').addEventListener('contextmenu',e=>{if(e.target.closest('.ktray'))e.preventDefault()});
-window.addEventListener('pointerup',holdEnd);
-window.addEventListener('pointercancel',()=>{if(!hold)return;hold=null;SND.scoopStop();renderPanel()}); // vuốt cuộn = huỷ lượt xúc
 window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(!e.repeat)goBack();return}
   if(!D||!$('#ov').hidden)return;
   if(e.code==='Space'&&!e.repeat&&D.serving&&D.serving.step==='build'&&curScreen==='kitchen'){e.preventDefault();holdStart();return}
   const k={Digit1:'counter',Digit2:'kitchen',Digit3:'cash',Digit4:'dining'}[e.code];if(k&&!e.repeat)go(k);
 });
-window.addEventListener('keyup',e=>{if(e.code==='Space')holdEnd()});
 function sceneTap(e){
   if(!D)return;
   const t=e.target.closest('[data-tbl]');if(t){cleanTable(+t.dataset.tbl);return}
@@ -1562,7 +1566,7 @@ function helpHTML(){
   <li><b>Tạm dừng:</b> nút ⏸ trên cùng, phím Esc, hoặc nút quay lại của điện thoại. Từ đó có thể xem cách chơi, tắt tiếng hoặc về màn hình chính.</li>
   <li><b>Khách vào hàng chờ.</b> Chạm vào bất kỳ ai trong hàng để phục vụ người đó trước (trước khi lấy đĩa/hộp). Vòng quanh khách là độ kiên nhẫn; hết thì khách bỏ đi.</li>
   <li><b>Lấy đĩa hoặc hộp</b> theo lời khách: ăn tại quán hay mang về. Đĩa sạch có hạn, phải dọn bàn để rửa.</li>
-  <li><b>Xới cơm, xúc món.</b> Giữ ngón tay lên khay món khách gọi, thả khi vạch nằm trong vùng xanh khách muốn (ít / vừa / nhiều). <b>Mỗi món chỉ múc 1 lần</b>, trượt là không sửa được.</li>
+  <li><b>Xới cơm, xúc món.</b> Chạm khay món khách gọi, vạch trên thước sẽ chạy qua lại. Chạm lần nữa (vào khay hoặc thước) để dừng vạch trong vùng xanh khách muốn (ít / vừa / nhiều). <b>Mỗi món chỉ múc 1 lần</b>, trượt là không sửa được.</li>
   <li><b>Mang về</b> thì đóng gói đủ đũa, thìa, canh.</li>
   <li><b>Thu tiền:</b> tự tính và đưa đúng tiền thối.</li>
   <li><b>Nước ngọt:</b> mua Tủ nước ngọt thì khách sẽ gọi thêm nước. Ở bếp bấm <b>Mở tủ nước</b> và chọn đúng chai khách gọi.</li>
