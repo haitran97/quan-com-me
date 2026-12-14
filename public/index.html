@@ -615,8 +615,10 @@ svg.can.mini{width:14px;height:22px;display:inline-block;vertical-align:middle;f
 .dlay{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .screen .scn>*:not(.dlay){position:relative;z-index:1}
 .screen .scn>.stg>.woodbar{z-index:2}
+.dlay .dimg{position:absolute}
 .dlay .dk{position:absolute;height:auto;filter:drop-shadow(0 3px 3px rgba(40,25,10,.25))}
-.dl-counter .d-tuda,.dl-counter .d-meo,.dl-counter .d-cay{z-index:1}
+.screen .scn>.dmeo{position:absolute;inset:0;pointer-events:none;z-index:1}
+.dmeo .dk{position:absolute;height:auto;filter:drop-shadow(0 3px 3px rgba(40,25,10,.25))}
 .d-den{transform-origin:50% 0;animation:sway 3.2s ease-in-out infinite}
 .d-quat .spin{transform-box:fill-box;transform-origin:50% 50%;animation:fanspin .35s linear infinite}
 .d-meo .paw{transform-box:fill-box;transform-origin:20% 95%;animation:wave 1.1s ease-in-out infinite}
@@ -1317,16 +1319,28 @@ function renderScene(){
     <div class="tables">${tables}</div>
     ${D.waitSeat.length?`<div class="qline"><span class="qlabel">Đang đứng chờ bàn</span><div class="qrow">${D.waitSeat.map(c=>custHTML(c)).join('')}</div></div>`:''}`;
 }
-/* Đồ trang trí đã mua hiện trong quán */
-const DPOS={
-  counter:{den:'left:3%;top:0;width:40px',quat:'left:50%;top:0;width:120px;margin-left:-60px',tivi:'right:2%;top:7%;width:78px',lich:'left:2%;top:46%;width:40px',tranh:'right:24%;top:12%;width:62px',
-           meo:'right:17%;bottom:52px;width:48px',cay:'right:32%;bottom:52px;width:42px',tuda:'right:-4px;bottom:50px;width:58px'},
-  dining:{den:'left:2%;top:0;width:34px',quat:'left:50%;top:0;width:110px;margin-left:-55px',tivi:'right:2%;top:2px;width:62px',lich:'left:16%;top:6px;width:30px',tranh:'right:20%;top:2px;width:52px',
-          cay:'left:1%;bottom:2px;width:46px',tuda:'right:0;bottom:0;width:52px',meo:'right:2%;bottom:86px;width:0'}};
+/* Đồ trang trí đã mua hiện trong quán.
+   Toạ độ tính theo ảnh nền bg_inside (720×1290): gắn đúng chỗ trên trần, tường, sàn
+   dù màn hình to hay nhỏ (ảnh nền phủ kín màn hình kiểu "cover"). */
+const DIMG={ // x, y (góc trên trái), w (rộng) theo pixel ảnh nền
+  quat:[250,40,220], den:[[363,148,44],[573,148,44]], tivi:[455,160,100], lich:[216,205,52],
+  tranh:[304,338,112], tuda:[300,468,96], cay:[222,580,70]};
 const DSYM={lich:'dLich',cay:'dCay',den:'dDen',tranh:'dTranh',quat:'dQuat',meo:'dMeo',tuda:'dTuda',tivi:'dTivi'};
+const dsvg=(id,style)=>`<svg class="dk d-${id}" style="${style}" viewBox="${document.getElementById(DSYM[id])?.getAttribute('viewBox')||'0 0 60 60'}"><use href="#${DSYM[id]}"/></svg>`;
 function decorLayer(where){
-  const P=DPOS[where];
-  return `<div class="dlay dl-${where}" aria-hidden="true">${S.decor.filter(id=>P[id]&&!/width:0/.test(P[id])).map(id=>`<svg class="dk d-${id}" style="${P[id]}" viewBox="${document.getElementById(DSYM[id])?.getAttribute('viewBox')||'0 0 60 60'}"><use href="#${DSYM[id]}"/></svg>`).join('')}</div>`;
+  const sc=document.querySelector(where==='counter'?'.s-counter':'.s-dining');if(!sc||!S.decor.length)return '';
+  const W=sc.clientWidth,H=sc.clientHeight;if(!W||!H)return '';
+  const k=Math.max(W/720,H/1290),w=720*k,h=1290*k,left=(W-w)/2,top=where==='counter'?0:(H-h)*.85;
+  const pct=([x,y,ww])=>`left:${(x/7.2).toFixed(2)}%;top:${(y/12.9).toFixed(2)}%;width:${(ww/7.2).toFixed(2)}%`;
+  let items='';
+  for(const id of S.decor){
+    if(id==='meo')continue;
+    const p=DIMG[id];if(!p)continue;
+    (Array.isArray(p[0])?p:[p]).forEach(q=>items+=dsvg(id,pct(q)));
+  }
+  // mèo thần tài ngồi trên quầy (quầy vẽ riêng ở đáy cảnh)
+  const meo=where==='counter'&&S.decor.includes('meo')?dsvg('meo','right:5%;bottom:52px;width:48px'):'';
+  return `<div class="dlay dl-${where}" aria-hidden="true"><div class="dimg" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px">${items}</div></div>${meo?`<div class="dmeo" aria-hidden="true">${meo}</div>`:''}`;
 }
 function live(){
   document.querySelectorAll('[data-cid]').forEach(el=>{
@@ -1449,7 +1463,7 @@ function fitTrays(){
   el.style.gridTemplateColumns=`repeat(${best.cols},minmax(0,1fr))`;
   el.style.setProperty('--ti',Math.max(34,Math.min(120,Math.floor(best.size)))+'px');
 }
-function fitApp(){document.documentElement.style.setProperty('--appH',window.innerHeight+'px');if(D)fitTrays()}
+function fitApp(){document.documentElement.style.setProperty('--appH',window.innerHeight+'px');if(D){fitTrays();sceneDirty=true}}
 fitApp();window.addEventListener('resize',fitApp);window.addEventListener('orientationchange',()=>setTimeout(fitApp,300));
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(Math.abs(innerHeight-parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--appH')))>1)fitApp()});
 function updateGauge(v){
