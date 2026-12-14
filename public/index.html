@@ -917,7 +917,9 @@ const CLOUD=(()=>{
   return {ok,get who(){return who},
     async login(n,p){const j=await rpc('qcm_login',{p_name:n,p_pin:p});who={name:j.name,pin:p};keep();return j},
     async register(n,p){const j=await rpc('qcm_register',{p_name:n,p_pin:p});who={name:j.name,pin:p};keep();return j},
-    logout(){who=null;keep()},push,top:()=>rpc('qcm_top',{p_limit:30})};
+    logout(){who=null;keep()},push,top:()=>rpc('qcm_top',{p_limit:30}),
+    // Hỏi máy chủ bản lưu hiện tại (dùng lúc mở game để biết tiến trình đã bị reset chưa)
+    async check(){if(!ok||!who)return null;return rpc('qcm_login',{p_name:who.name,p_pin:who.pin})}};
 })();
 
 /* ================== DỮ LIỆU ================== */
@@ -1648,6 +1650,7 @@ function title(){
   SND.musicStop();
   D=null;['#counterScene','#counterAct','#kitchenAct','#cashScene','#cashAct','#diningScene'].forEach(i=>$(i).innerHTML='');$('#hud').innerHTML='';$('#ticker').textContent='';
   const saved=load();if(saved)S=Object.assign(fresh(),saved);S.tables=Math.max(S.tables||0,6);
+  syncReset();
   ov(`<div class="card titlecard ${CLOUD.ok&&!CLOUD.who&&!guestMode?'compact':''}"><div class="front" role="img" aria-label="Mặt tiền quán Cơm Nhà Mình"><h2 class="signtxt">CƠM NHÀ MÌNH</h2><div class="bandtxt">CƠM SUẤT · XÔI GÀ LỄ</div>
   <div class="cast">${CF('tho',['vui'])}${CF('vp',['vui'])}${CF('me',['vui'],'lead')}${CF('sv',['vui'])}</div></div>
   <div class="body">
@@ -1682,6 +1685,22 @@ async function doAuth(kind){
     if(!sv)CLOUD.push(S);
     SND.play('buy');title();
   }catch(e){m.textContent=e.message;document.querySelectorAll('#loginForm button').forEach(b=>b.disabled=false)}
+}
+/* Mở game khi đã đăng nhập: nếu chủ quán đã reset tiến trình trên máy chủ (bản lưu trống)
+   thì bỏ bản lưu cũ trên máy này, bắt đầu lại Ngày 1. Tài khoản bị xoá thì đăng xuất. */
+let resetChecked=false;
+async function syncReset(){
+  if(resetChecked||!CLOUD.ok||!CLOUD.who||TEST)return;resetChecked=true; // mỗi lần mở trang kiểm tra 1 lần
+  try{
+    const j=await CLOUD.check();
+    if(D||TEST)return; // đang chơi dở thì thôi, lần mở sau sẽ kiểm tra lại
+    if(!(j&&j.save&&j.save.day)){
+      S=fresh();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}CLOUD.push(S);
+      toast('Quán đã được làm mới, bắt đầu lại từ Ngày 1!');if(!$('#ov').hidden&&$('#ov .titlecard'))title();
+    }
+  }catch(e){
+    if(/Sai tên hoặc mã PIN/.test(e.message)&&!D){CLOUD.logout();if(!$('#ov').hidden&&$('#ov .titlecard'))title()}
+  }
 }
 async function showTop(){
   ov(`<div class="card">${XB('home')}<h2>🏆 Bảng xếp hạng</h2><p class="sub">Xếp theo tổng doanh thu của quán.</p><div id="topList" class="toplist"><p class="sub">Đang tải…</p></div><div class="actions"><span class="grow"></span><button class="btn primary" data-o="home">Quay lại</button></div></div>`);
