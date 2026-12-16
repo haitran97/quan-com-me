@@ -7,4 +7,5 @@
 - Phần lưu mây (đối tượng `CLOUD` trong index.html) tự tắt khi không có `window.QCM_CONFIG` hợp lệ. Giữ nguyên hành vi đó để game vẫn chạy được offline và trên Claude artifact.
 - Bản trên Claude artifact (claude.ai/artifact/CUbhfE31XmPx4d48fBSEkB, đang công khai) dùng cùng index.html nhưng bỏ thẻ `<script src="config.js">`; ảnh ở `img/`.
 - Đổi lược đồ dữ liệu: cập nhật `supabase/setup.sql` (viết kiểu chạy lại được: `create or replace`, `if not exists`) và nhắc người dùng chạy lại trong SQL Editor.
+- Ảnh trong `img/` được trình duyệt giữ 7 ngày (netlify.toml). Khi THAY ảnh cũ cùng tên, thêm `?v=<ngày>` vào chỗ dùng ảnh (CSS/HTML) để máy người chơi tải ảnh mới; ảnh tên mới thì không cần.
 - Trước khi commit: kiểm tra cú pháp JS (`node --check` trên script trích ra) và chơi thử bằng Playwright.
