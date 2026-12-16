@@ -507,11 +507,11 @@ img.mini{width:28px;height:23px}
 .toplist .vl{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
 .toplist .vl small{display:block;font-weight:600;font-size:11.5px;color:var(--muted)}
 .titlecard.compact .front{aspect-ratio:1792/1450;background-position:center 18%}
-.titlecard.compact .signtxt{top:33.8%;height:17.8%}.titlecard.compact .bandtxt{top:51.6%;height:7.6%}
+.titlecard.compact .signtxt{top:33.8%;height:17.8%}.titlecard.compact .bandtxt{top:51.6%;height:7.6%}.titlecard.compact .front .vban{top:60.4%;height:60.3%}.titlecard.compact .front .aframe{display:none}
 /* Màn hình thấp (điện thoại có thanh địa chỉ): ảnh mặt tiền cắt gọn và nhỏ lại để thấy nút bấm */
 @media (max-height:820px){
   .titlecard .front{aspect-ratio:1792/1450;background-position:center 18%}
-  .titlecard .signtxt{top:33.8%;height:17.8%}.titlecard .bandtxt{top:51.6%;height:7.6%}
+  .titlecard .signtxt{top:33.8%;height:17.8%}.titlecard .bandtxt{top:51.6%;height:7.6%}.titlecard .front .vban{top:60.4%;height:60.3%}.titlecard .front .aframe{display:none}
   .titlecard{max-width:max(250px,min(460px,calc((100dvh - 330px)*1.236)))}
   .titlecard .body{gap:8px;padding:12px 14px 14px}
 }
@@ -651,6 +651,17 @@ svg.can.mini{width:14px;height:22px;display:inline-block;vertical-align:middle;f
 .front .bandtxt .plq b{display:block;font-size:1.05cqw;color:#3b2a1e}
 .front .bandtxt .ph{display:flex;align-items:center;gap:.6cqw;font-size:2.7cqw;letter-spacing:.04em}
 .front .bandtxt .ph i{font-style:normal;display:grid;place-items:center;width:3cqw;height:3cqw;border-radius:50%;background:#f6d419;color:#2b2a8a;font-size:2cqw}
+/* 2 biển dọc hai bên cửa (theo ảnh quán thật) */
+.front .vban{position:absolute;top:43.75%;height:36.6%;background:linear-gradient(180deg,#5b2224,#45191b);border:.3cqw solid #e8c21c;border-radius:.4cqw;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;color:#f6d419;font-family:var(--f-display);font-weight:800;text-align:center;overflow:hidden;box-shadow:0 .6cqw 1.2cqw rgba(0,0,0,.35)}
+.front .vban.l{left:11.4%;width:6.4%;justify-content:flex-start;padding-top:2cqw;gap:.9cqw}
+.front .vban.l b{font-size:2.05cqw;line-height:1}
+.front .vban.l small{font-size:.85cqw;font-weight:700;letter-spacing:.02em;margin-top:auto;margin-bottom:1.4cqw;line-height:1.1;padding:0 .3cqw}
+.front .vban.r{left:77.8%;width:8.4%;padding-top:.8cqw;gap:.45cqw}
+.front .vban.r b{font-size:1.9cqw;line-height:1;margin-bottom:.4cqw}
+.front .vban.r span{display:flex;flex-direction:column;align-items:center;gap:.2cqw}
+.front .vban.r img{width:6.6cqw;height:4.3cqw;object-fit:contain;background:#fffaf0;border-radius:.4cqw;border:.2cqw solid #f6d419;box-sizing:border-box;padding:.15cqw}
+.front .vban.r em{font-style:normal;font-size:.8cqw;line-height:1.05;letter-spacing:.01em}
+.front .aframe{position:absolute;left:27.6%;width:7.4%;top:79.6%;height:9%;display:grid;place-items:center;text-align:center;color:#d7262e;font-family:var(--f-display);font-weight:800;font-size:1.75cqw;line-height:1.02;transform:skewX(-2deg)}
 </style>
 
 </head>
@@ -1670,7 +1681,7 @@ function title(){
   D=null;['#counterScene','#counterAct','#kitchenAct','#cashScene','#cashAct','#diningScene'].forEach(i=>$(i).innerHTML='');$('#hud').innerHTML='';$('#ticker').textContent='';
   const saved=load();if(saved)S=Object.assign(fresh(),saved);S.tables=Math.max(S.tables||0,6);
   syncReset();
-  ov(`<div class="card titlecard ${CLOUD.ok&&!CLOUD.who&&!guestMode?'compact':''}"><div class="front" role="img" aria-label="Mặt tiền quán Cơm Nhà Mình"><h2 class="signtxt"><span>CƠM NHÀ MÌNH</span><img class="sf" src="img/sign_food.webp" alt=""></h2><div class="bandtxt"><span class="ad">17 XUÂN LA, TÂY HỒ, HÀ NỘI</span><span class="plq"><b>QUÁN CƠM NHÀ MÌNH</b>Sáng 10:30–13:30<br>Chiều 17:30–20:00</span><span class="ph"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="62%" height="62%"><path fill="#2b2a8a" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></i>0968 508 386</span></div>
+  ov(`<div class="card titlecard ${CLOUD.ok&&!CLOUD.who&&!guestMode?'compact':''}"><div class="front" role="img" aria-label="Mặt tiền quán Cơm Nhà Mình"><h2 class="signtxt"><span>CƠM NHÀ MÌNH</span><img class="sf" src="img/sign_food.webp" alt=""></h2><div class="bandtxt"><span class="ad">17 XUÂN LA, TÂY HỒ, HÀ NỘI</span><span class="plq"><b>QUÁN CƠM NHÀ MÌNH</b>Sáng 10:30–13:30<br>Chiều 17:30–20:00</span><span class="ph" data-x="1"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="62%" height="62%"><path fill="#2b2a8a" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></i>0968 508 386</span></div><div class="vban l" aria-hidden="true"><b>CƠM</b><b>SUẤT</b><b>CHỌN</b><b>MÓN</b><small>PHÒNG ĐIỀU HÒA</small></div><div class="aframe" aria-hidden="true">CƠM<br>BÌNH<br>DÂN</div><div class="vban r" aria-hidden="true"><b>CƠM<br>SUẤT</b><span><img src="img/p12.webp" alt=""><em>THỊT KHO<br>TRỨNG</em></span><span><img src="img/p25.webp" alt=""><em>MƯỚP ĐẮNG<br>NHỒI THỊT</em></span><span><img src="img/p03.webp" alt=""><em>CÁ KHO TỘ</em></span><span><img src="img/p27.webp" alt=""><em>RAU XÀO</em></span><span><img src="img/sign_food.webp" alt=""><em>CƠM MÂM</em></span></div>
   <div class="cast">${CF('tho',['vui'])}${CF('vp',['vui'])}${CF('me',['vui'],'lead')}${CF('sv',['vui'])}</div></div>
   <div class="body">
   <p class="sub" style="text-align:center;margin:0">Vào vai Mẹ: nghe khách gọi món, xới cơm, xúc thức ăn vừa đúng sức ăn của từng người, đóng gói, thối tiền và dọn bàn. Làm tốt thì quán đông khách, thuê được người phụ và có Dì đến giúp.</p>
