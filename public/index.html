@@ -12,7 +12,7 @@
 body{margin:0}
 /* Layout: one-screen game. Red shop sign + HUD on top, the quán (queue → counter → cashier → tables) scrolls in the middle, action tray docked at the bottom. Single committed light look: tiled floor, inox counter, blue plastic tables, red stools. */
 :root{
-  --sign:#b3191f; --sign-dk:#7a0f13; --sign-ink:#ffd43b; --band:#1f3c8f; --wood:#d39a5a; --wood-dk:#9a6532; --iron:#2a2a2e;
+  --sign:#4f1d1f; --sign-dk:#2e0f10; --sign-ink:#ffd43b; --band:#1f3c8f; --wood:#d39a5a; --wood-dk:#9a6532; --iron:#2a2a2e;
   --tile:#f3f7fa; --grout:#d6e4ee;
   --steel-hi:#eef2f4; --steel:#c3ccd2; --steel-dk:#7d8a93;
   --blue:#2b78c6; --blue-dk:#1d5a98; --stool:#e0463c;
@@ -42,7 +42,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #scene .zone h3 span{color:#7a6550}
 
 /* ---------- sign + HUD ---------- */
-.sign{background:linear-gradient(180deg,#c42027,var(--sign));color:var(--sign-ink);border-bottom:5px solid var(--band);box-shadow:0 2px 0 var(--sign-dk);padding:6px 16px 4px;display:flex;align-items:center;gap:10px}
+.sign{background:linear-gradient(180deg,#652628,var(--sign));color:var(--sign-ink);border-bottom:5px solid var(--band);box-shadow:0 2px 0 var(--sign-dk);padding:6px 16px 4px;display:flex;align-items:center;gap:10px}
 .sign h1{margin:0;font-family:var(--f-display);font-weight:800;font-size:20px;letter-spacing:.06em;line-height:1.1;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sign h1 small{font-weight:600;font-size:12px;color:#fff;letter-spacing:.02em;margin-left:6px}
 .sign .ic{background:rgba(0,0,0,.18);border:0;border-radius:10px;color:var(--sign-ink);width:34px;height:30px;font-size:15px}
@@ -640,6 +640,15 @@ svg.can.mini{width:14px;height:22px;display:inline-block;vertical-align:middle;f
 .s-dining .tbl .tno{min-width:18px;height:18px;font-size:10.5px;border-radius:9px}
 .s-dining .tbl.dirty .tcall{font-size:11.5px;padding:3px 8px;top:-12%}
 .s-dining .tbl .react{font-size:15px}
+/* Biển hiệu theo quán thật (16/12/2026): nền nâu đỏ sẫm, chữ vàng tròn to, ảnh món 2 đầu, viền vàng mảnh;
+   dải xanh tím chữ vàng ghi địa chỉ + tấm biển giờ mở cửa */
+.front .signtxt{background:linear-gradient(180deg,#5b2224,#4a1b1d 60%,#3f1719);border:.35cqw solid #e8c21c;border-radius:.6cqw;box-shadow:inset 0 0 0 .5cqw #4a1b1d,inset 0 0 0 .7cqw rgba(232,194,28,.55);
+  color:#f6d419;font-size:6.9cqw;letter-spacing:.01em;text-shadow:0 .35cqw 0 #2a0e0f;animation:none;display:block;box-sizing:border-box}
+.front .signtxt span{position:absolute;left:3%;right:24%;top:0;bottom:0;display:grid;place-items:center}
+.front .signtxt .sf{position:absolute;right:2.2%;top:13%;height:74%;width:19%;object-fit:cover;border-radius:.6cqw;background:#fffaf0;border:.3cqw solid #f6d419;box-sizing:border-box}
+.front .bandtxt{background:linear-gradient(180deg,#3a35a3,#2b2a8a);border-radius:.3cqw;color:#f6d419;font-size:2.3cqw;letter-spacing:.06em;grid-template-columns:1fr auto;justify-items:start;padding:0 1.4cqw;gap:1cqw;box-sizing:border-box;font-weight:800}
+.front .bandtxt .plq{background:#fffdf4;color:#5b2224;border-radius:.3cqw;font-size:1.25cqw;line-height:1.15;letter-spacing:0;padding:.25cqw .9cqw;text-align:center;font-weight:600;box-shadow:0 0 0 .2cqw #c9b98a}
+.front .bandtxt .plq b{display:block;font-size:1.4cqw;color:#b3191f}
 </style>
 
 </head>
@@ -1659,7 +1668,7 @@ function title(){
   D=null;['#counterScene','#counterAct','#kitchenAct','#cashScene','#cashAct','#diningScene'].forEach(i=>$(i).innerHTML='');$('#hud').innerHTML='';$('#ticker').textContent='';
   const saved=load();if(saved)S=Object.assign(fresh(),saved);S.tables=Math.max(S.tables||0,6);
   syncReset();
-  ov(`<div class="card titlecard ${CLOUD.ok&&!CLOUD.who&&!guestMode?'compact':''}"><div class="front" role="img" aria-label="Mặt tiền quán Cơm Nhà Mình"><h2 class="signtxt">CƠM NHÀ MÌNH</h2><div class="bandtxt">CƠM SUẤT · XÔI GÀ LỄ</div>
+  ov(`<div class="card titlecard ${CLOUD.ok&&!CLOUD.who&&!guestMode?'compact':''}"><div class="front" role="img" aria-label="Mặt tiền quán Cơm Nhà Mình"><h2 class="signtxt"><span>CƠM NHÀ MÌNH</span><img class="sf" src="img/sign_food.webp" alt=""></h2><div class="bandtxt"><span class="ad">17 XUÂN LA, TÂY HỒ, HÀ NỘI</span><span class="plq"><b>QUÁN CƠM NHÀ MÌNH</b>Sáng 10:30–13:30 · Chiều 17:30–20:00</span></div>
   <div class="cast">${CF('tho',['vui'])}${CF('vp',['vui'])}${CF('me',['vui'],'lead')}${CF('sv',['vui'])}</div></div>
   <div class="body">
   <p class="sub" style="text-align:center;margin:0">Vào vai Mẹ: nghe khách gọi món, xới cơm, xúc thức ăn vừa đúng sức ăn của từng người, đóng gói, thối tiền và dọn bàn. Làm tốt thì quán đông khách, thuê được người phụ và có Dì đến giúp.</p>
