@@ -958,7 +958,7 @@ const RICE_IMG='<span class="ricebowl" aria-hidden="true"></span>';
 const CI=(n,cls='')=>`<img class="${cls}" src="img/c_${n}.webp" alt="" decoding="async">`;
 const EXP=new Set(['vui','ratvui','buc']);
 const CF=(n,prefs,cls='')=>{const m=(prefs||[]).find(x=>EXP.has(x));return CI(m?n+'_'+m:n,cls)};
-['me','di','don','thungan','tho','vp','sv','xeom','baove','giao','ship','bau'].forEach(n=>EXP.forEach(m=>{const i=new Image();i.src=`img/c_${n}_${m}.webp`}));
+['me','di','don','thungan','tn_ming','tn_tam','tn_linh','k_ming','k_tam','k_linh','tho','vp','sv','xeom','baove','giao','ship','bau'].forEach(n=>EXP.forEach(m=>{const i=new Image();i.src=`img/c_${n}_${m}.webp`}));
 const TYPES=[
   {n:'Anh thợ hồ',im:'tho',app:'nhieu',fav:['thit'],dine:.85,say:'anh'},
   {n:'Chị văn phòng',im:'vp',app:'it',fav:['rau','ca'],dine:.3,say:'chị'},
@@ -968,7 +968,14 @@ const TYPES=[
   {n:'Cô giáo',im:'giao',app:'vua',fav:['ca','rau'],dine:.4,say:'cô'},
   {n:'Anh shipper',im:'ship',app:'vua',fav:['thit','trung'],dine:.2,say:'anh'},
   {n:'Chị bầu',im:'bau',app:'nhieu',fav:['ca','rau','trung'],dine:.5,say:'chị'},
+  // 3 bạn thu ngân, ngày nghỉ ghé quán ăn (đồ đi chơi)
+  {n:'Míng',im:'k_ming',app:'nhieu',fav:['thit','trung'],dine:.6,say:'em',friend:'ming'},
+  {n:'Thanh Tâm',im:'k_tam',app:'it',fav:['rau','ca'],dine:.5,say:'em',friend:'tam'},
+  {n:'Linh Jenda',im:'k_linh',app:'vua',fav:['thit','ca'],dine:.3,say:'em',friend:'linh'},
 ];
+/* 3 thu ngân thay nhau mỗi ca: Míng → Thanh Tâm → Linh Jenda → ... */
+const CASHIERS=[{id:'ming',n:'Míng'},{id:'tam',n:'Thanh Tâm'},{id:'linh',n:'Linh Jenda'}];
+const cashierNow=()=>CASHIERS[(((S.day||1)-1)*2+(D&&D.shift==='chieu'?1:0))%3];
 const DECOR=[
   {id:'lich',n:'Lịch treo tường',e:'📅',c:25,rep:.03,pat:0,d:'Quán trông gọn gàng hơn'},
   {id:'cay',n:'Chậu cây xanh',e:'🪴',c:40,rep:.05,pat:0,d:'Góc quán mát mắt'},
@@ -1080,7 +1087,8 @@ function endShift(){
   <div class="actions"><button class="btn ghost" data-o="mhome" data-lose="1">🏠</button><span class="grow"></span><button class="btn primary" data-o="chieu">Xem thực đơn ca chiều ➜</button></div></div>`);
 }
 function makeCustomer(){
-  const ty=pick(TYPES);
+  // bạn đang trực thu ngân ca này thì không đến làm khách
+  const ty=pick(TYPES.filter(t=>!(t.friend&&S.staff.cashier&&t.friend===cashierNow().id)));
   const mode=Math.random()<ty.dine?'dine':'take';
   let rice=ty.app;if(Math.random()<.25)rice=shift(rice,Math.random()<.5?-1:1);
   const r=Math.random(),n=S.day===1?2:S.day<5?(r<.45?3:2):(r<.3?4:r<.75?3:2);
@@ -1309,7 +1317,7 @@ function renderScene(){
   // --- Thu ngân
   if(S.staff.cashier){
     $('#cashScene').innerHTML=`${decorLayer('cash')}<div class="qline"><span class="qlabel">Chờ trả tiền · ${D.payQ.length}</span><div class="qrow">${D.payQ.map(c=>custHTML(c)).join('')||'<span class="empty">Chưa có ai</span>'}</div></div>
-    <div class="stg staffed">${CI('thungan','staff')}<div class="speech"><b>Thu ngân</b>Để em lo thu tiền, Mẹ cứ múc cơm nhé!</div><div class="woodbar till"></div></div>`;
+    <div class="stg staffed">${CI('tn_'+cashierNow().id,'staff')}<div class="speech"><b>Thu ngân ${cashierNow().n}</b>Ca này em lo thu tiền, Mẹ cứ múc cơm nhé!</div><div class="woodbar till"></div></div>`;
   } else {
     const p=D.paying&&D.payQ.includes(D.paying)?D.paying:null;
     const others=D.payQ.filter(c=>c!==p);
@@ -1777,7 +1785,7 @@ function shopItems(){
     {id:'boxes',n:'Nhập 10 hộp mang về',e:'🥡',c:20,d:`Còn ${S.boxes} hộp`,ok:()=>true,buy(){S.boxes+=10}},
     {id:'table',n:'Kê thêm bàn ghế',e:'🪑',c:120,d:`Đang có ${S.tables}/9 bàn`,ok:()=>S.tables<9,buy(){S.tables++}},
     {id:'cleaner',staff:true,n:'Nhân viên dọn dẹp',e:CI('don'),c:0,d:`Tự dọn bàn, rửa bát · trả lương ${WAGES.cleaner}k mỗi ngày`,lock:S.day<2?'Mở sau ngày 2':null,ok:()=>!S.staff.cleaner&&S.day>=2,buy(){S.staff.cleaner=true},done:S.staff.cleaner},
-    {id:'cashier',staff:true,n:'Thu ngân',e:CI('thungan'),c:0,d:`Tự thu tiền, thối tiền · trả lương ${WAGES.cashier}k mỗi ngày`,lock:S.day<4?'Mở sau ngày 4':null,ok:()=>!S.staff.cashier&&S.day>=4,buy(){S.staff.cashier=true},done:S.staff.cashier},
+    {id:'cashier',staff:true,n:'Thu ngân',e:CI('tn_'+cashierNow().id),c:0,d:`Míng, Thanh Tâm, Linh Jenda thay nhau mỗi ca, tự thu tiền và thối tiền · trả lương ${WAGES.cashier}k mỗi ngày`,lock:S.day<4?'Mở sau ngày 4':null,ok:()=>!S.staff.cashier&&S.day>=4,buy(){S.staff.cashier=true},done:S.staff.cashier},
     ...DECOR.map(x=>({id:'d_'+x.id,did:x.id,n:x.n,e:x.e,c:x.c,d:`${x.d}<span class="eff">⭐ +${String(x.rep).replace('.',',')} uy tín/ngày${x.pat?` · ⏳ khách chờ thêm ${x.pat} giây`:''}</span>`,deco:true,ok:()=>!S.decor.includes(x.id),buy(){S.decor.push(x.id)},done:S.decor.includes(x.id)})),
   ];
 }
